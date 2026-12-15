@@ -104,6 +104,7 @@ def answer(page, q, value=None):
 def finish(page):
     page.wait_for_url("**/#/atividade/*")
     page.locator("#hub-answer, [data-hub=advance]").first.wait_for()
+    total = page.locator("progress[aria-label='Questões concluídas']").get_attribute("max")
     n = 0
     while (
         page.locator("[data-hub=advance]").count()
@@ -114,7 +115,7 @@ def finish(page):
             answer(page, q)
         page.locator("[data-hub=advance]").click()
         n += 1
-        assert n <= 8
+        assert n <= int(total)
     return n
 
 
@@ -162,9 +163,22 @@ def ribbon_practice(browser, equivalent):
     answer(page, question, equivalent)
     expect(page.locator(".hub-feedback strong")).to_have_text("Acertou!")
     page.get_by_role("button", name="Próxima questão").click()
-    expect(page.get_by_text(BANK["mat-fracoes.2"]["prompt"], exact=True)).to_be_visible()
+    page.locator("#hub-answer").wait_for()
+    next_question = BANK[current(page)]
+    expect(page.get_by_text(next_question["prompt"], exact=True)).to_be_visible()
     page.reload()
-    expect(page.get_by_text(BANK["mat-fracoes.2"]["prompt"], exact=True)).to_be_visible()
+    expect(page.get_by_text(next_question["prompt"], exact=True)).to_be_visible()
+    if equivalent == "1/2":
+        seen = {question["id"]}
+        for _ in range(8):
+            item = BANK[current(page)]
+            expect(page.get_by_text(item["prompt"], exact=True)).to_be_visible()
+            answer(page, item)
+            expect(page.locator(".hub-feedback strong")).to_have_text("Acertou!")
+            seen.add(item["id"])
+            page.locator("[data-hub=advance]").click()
+        expect(page.get_by_role("link", name="Voltar à trilha")).to_be_visible()
+        assert seen == {f"mat-fracoes.{i}" for i in (1, 2, 3, 7, 8, 9, 10, 11, 12)}
     page.close()
 
 
@@ -295,20 +309,21 @@ def sweep(page):
             for l in track["lessons"]:
                 page.get_by_role("link", name=l["title"], exact=True).click()
                 page.locator("[data-hub=lesson]").click()
-                assert finish(page) == 3
-                n += 3
+                count = sum(q["role"] == "practice" for q in l["questions"])
+                assert finish(page) == count
+                n += count
                 page.get_by_role("link", name="Voltar à trilha").click()
             page.locator("[data-hub=checkpoint]").click()
             n += finish(page)
         print("Percurso completo:", area["title"], flush=True)
-    assert n == 200
+    assert n == 206
     assert (
         page.evaluate(
             f"{STORE}.hub.events.filter(e=>e.type==='lesson_completed').length"
         )
         == 60
     )
-    print("60 microaulas, 180 práticas e 20 verificações finais aprovadas.", flush=True)
+    print("60 microaulas, 186 práticas e 20 verificações finais aprovadas.", flush=True)
     for area in PACKS:
         nav(page, "area/" + area["id"])
         page.locator("[data-hub=diagnostic]").click()
@@ -333,9 +348,9 @@ def sweep(page):
         page.evaluate(
             f"{STORE}.hub.events.filter(x=>x.type==='practice_correct').length"
         )
-        == 380
+        == 386
     )
-    print("380 itens distintos percorridos pela interface.", flush=True)
+    print("386 itens distintos percorridos pela interface.", flush=True)
 
 
 def screens(page):

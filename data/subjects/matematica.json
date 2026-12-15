@@ -440,6 +440,122 @@
               "source_or_author": "Lacuna • material autoral",
               "accessibility": "Texto e teclado",
               "version": 1
+            },
+            {
+              "id": "mat-fracoes.7",
+              "concept_id": "mat-fracoes",
+              "role": "practice",
+              "format": "numeric",
+              "prompt": "Uma faixa foi dividida em nove partes iguais. Duas partes foram pintadas de amarelo e quatro de azul. Que fração da faixa foi pintada ao todo?",
+              "difficulty": 1,
+              "validator": "2/3",
+              "options": [],
+              "feedback": "As partes têm o mesmo denominador: some os numeradores e depois simplifique a fração obtida.",
+              "hints": [
+                "Como as partes têm o mesmo tamanho, pense em quantas partes pintadas há entre as nove partes da faixa.",
+                "Depois de contar as partes pintadas, procure um número que divida igualmente o numerador e o denominador."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "mat-fracoes.8",
+              "concept_id": "mat-fracoes",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "Duas barras têm o mesmo comprimento. Qual porção é maior: 3/5 ou 5/8?",
+              "difficulty": 1,
+              "validator": "5/8",
+              "options": [
+                "3/5",
+                "5/8",
+                "As duas porções são iguais"
+              ],
+              "feedback": "Use um denominador comum para comparar porções do mesmo tamanho.",
+              "hints": [
+                "Para comparar, transforme as frações em partes de mesmo tamanho.",
+                "O mínimo múltiplo comum de 5 e 8 pode ajudar a escrever ambas com o mesmo denominador."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "mat-fracoes.9",
+              "concept_id": "mat-fracoes",
+              "role": "practice",
+              "format": "numeric",
+              "prompt": "Uma pessoa percorreu 2/7 de uma trilha pela manhã e 3/14 à tarde. Que fração da trilha ainda falta percorrer?",
+              "difficulty": 2,
+              "validator": "1/2",
+              "options": [],
+              "feedback": "Primeiro some as partes já percorridas em quatorze avos; em seguida, subtraia esse total de uma trilha inteira.",
+              "hints": [
+                "Expresse a parte da manhã em quatorze avos antes de somar com a parte da tarde.",
+                "Uma trilha inteira corresponde a quatorze quatorze avos. Compare esse total com a distância percorrida."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "mat-fracoes.10",
+              "concept_id": "mat-fracoes",
+              "role": "practice",
+              "format": "numeric",
+              "prompt": "Uma receita usa 3/4 de um pacote de farinha. Você vai preparar 2/3 dessa receita. Que fração de um pacote será usada?",
+              "difficulty": 2,
+              "validator": "1/2",
+              "options": [],
+              "feedback": "Para encontrar uma fração de outra quantidade fracionária, multiplique as frações e simplifique o resultado.",
+              "hints": [
+                "A expressão “2/3 dessa receita” indica que você deve tomar uma parte fracionária da quantidade indicada.",
+                "Multiplique numerador por numerador e denominador por denominador; simplifique se houver um fator comum."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "mat-fracoes.11",
+              "concept_id": "mat-fracoes",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "Um reservatório está 5/6 cheio. Uma bomba retira 3/10 do volume que há nele. Que fração da capacidade total foi retirada?",
+              "difficulty": 3,
+              "validator": "1/4",
+              "options": [
+                "1/4",
+                "3/10",
+                "1/2"
+              ],
+              "feedback": "A bomba retira uma fração do conteúdo atual. Multiplique essa fração pela parte da capacidade que estava cheia.",
+              "hints": [
+                "Identifique primeiro a quantidade de água presente como fração da capacidade total.",
+                "“3/10 do volume que há nele” pede o produto entre a fração presente e a fração retirada."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "mat-fracoes.12",
+              "concept_id": "mat-fracoes",
+              "role": "practice",
+              "format": "numeric",
+              "prompt": "Numa atividade, foram usados 2/3 de um rolo de fita e 3/8 de outro rolo do mesmo comprimento. Quanto foi usado ao todo, em relação ao comprimento de um rolo?",
+              "difficulty": 3,
+              "validator": "25/24",
+              "options": [],
+              "feedback": "Iguale os denominadores antes de somar. O resultado pode ser uma fração imprópria porque o uso total ultrapassou um rolo.",
+              "hints": [
+                "Encontre um denominador comum para ter partes de mesmo tamanho nas duas quantidades.",
+                "Converta ambas as frações para esse denominador, some os numeradores e verifique se o resultado pode ser simplificado."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
             }
           ],
           "mini": {

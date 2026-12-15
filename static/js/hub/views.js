@@ -179,7 +179,7 @@ function lessonPage(l, h, idx) {
       head('Microaula', l.title, l.objective) +
       `
   <article class="hub-card lesson-reading"><h2>Observe</h2><p>${e(l.steps[0])}</p><figure class="example-flow"><figcaption>Exemplo guiado <span class="lumi-perch" data-lumi-anchor aria-hidden="true"></span></figcaption><div>${diagram.map((term) => `<span>${e(term)}</span>`).join('<b aria-hidden="true">→</b>')}</div></figure>
-  <p>${e(l.steps[1])}</p><fieldset class="mini-task"><legend>${e(l.mini.prompt)}</legend><div class="hub-actions">${l.mini.options.map((v) => action('mini', v, v)).join('')}</div><p id="mini-that" role="status"></p></fieldset></article><div class="hub-actions">${action('lesson', l.id, 'Começar prática', 'primary')}${['musica', 'cubo', 'fisica'].includes(l.area) ? link('laboratorio', l.id, 'Experimentar no laboratório') : ''}</div><p>Três questões com correção. Você pode usar pistas e retomar depois.</p>`,
+  <p>${e(l.steps[1])}</p><fieldset class="mini-task"><legend>${e(l.mini.prompt)}</legend><div class="hub-actions">${l.mini.options.map((v) => action('mini', v, v)).join('')}</div><p id="mini-that" role="status"></p></fieldset></article><div class="hub-actions">${action('lesson', l.id, 'Começar prática', 'primary')}${['musica', 'cubo', 'fisica'].includes(l.area) ? link('laboratorio', l.id, 'Experimentar no laboratório') : ''}</div><p>Você pode usar pistas e retomar a prática depois.</p>`,
   );
 }
 function inputFor(q, a) {

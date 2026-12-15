@@ -1,5 +1,6 @@
 """Smoke/E2E sobre Waitress e assets reais. Run via --help for optional environments."""
 
+from collections import Counter
 import argparse
 import json
 import os
@@ -102,7 +103,7 @@ def answer(page, q, value=None):
     expect(page.locator(".hub-feedback")).to_be_visible()
 
 
-def finish(page):
+def finish(page, visited=None):
     page.wait_for_url("**/#/atividade/*")
     page.locator("#hub-answer, [data-hub=advance]").first.wait_for()
     total = page.locator("progress[aria-label='Questões concluídas']").get_attribute("max")
@@ -112,6 +113,8 @@ def finish(page):
         or page.locator("#hub-answer").count()
     ):
         q = BANK[current(page)]
+        if visited is not None:
+            visited.append(q["id"])
         if page.locator("#hub-answer").count():
             answer(page, q)
         page.locator("[data-hub=advance]").click()
@@ -328,55 +331,57 @@ def journey(page):
 
 
 def sweep(page):
-    n = 0
+    lessons = [l for a in PACKS for t in a["tracks"] for l in t["lessons"]]
+    questions = [q for l in lessons for q in l["questions"]]
+    expected = Counter(q["id"] for q in questions)
+    assert all(count == 1 for count in expected.values()), "ID duplicado no catálogo"
+    visited = []
     for area in PACKS:
         for track in area["tracks"]:
             nav(page, "trilha/" + track["id"])
-            for l in track["lessons"]:
-                page.get_by_role("link", name=l["title"], exact=True).click()
+            for lesson in track["lessons"]:
+                page.get_by_role("link", name=lesson["title"], exact=True).click()
                 page.locator("[data-hub=lesson]").click()
-                count = sum(q["role"] == "practice" for q in l["questions"])
-                assert finish(page) == count
-                n += count
+                count = sum(q["role"] == "practice" for q in lesson["questions"])
+                assert finish(page, visited) == count
                 page.get_by_role("link", name="Voltar à trilha").click()
             page.locator("[data-hub=checkpoint]").click()
-            n += finish(page)
+            finish(page, visited)
         print("Percurso completo:", area["title"], flush=True)
-    assert n == 206
-    assert (
-        page.evaluate(
-            f"{STORE}.hub.events.filter(e=>e.type==='lesson_completed').length"
-        )
-        == 60
+    assert Counter(visited) == Counter(
+        q["id"] for q in questions if q["role"] in ("practice", "checkpoint")
     )
-    print("60 microaulas, 186 práticas e 20 verificações finais aprovadas.", flush=True)
+    completed = page.evaluate(
+        f"{STORE}.hub.events.filter(e=>e.type==='lesson_completed').map(e=>e.target)"
+    )
+    assert Counter(completed) == Counter(l["id"] for l in lessons)
+    print(f"{len(lessons)} microaulas e {len(visited)} itens de prática e verificação.", flush=True)
     for area in PACKS:
         nav(page, "area/" + area["id"])
         page.locator("[data-hub=diagnostic]").click()
-        assert finish(page) == 6
+        count = sum(q["role"] == "diagnostic" for t in area["tracks"]
+                    for l in t["lessons"] for q in l["questions"])
+        assert finish(page, visited) == count
     page.clock.install()
-    for number in (1, 2):
+    reviews = {l["id"]: sum(q["role"] == "review" for q in l["questions"]) for l in lessons}
+    for number in range(1, max(reviews.values()) + 1):
         page.clock.set_system_time(
             page.evaluate("new Date(Date.now()+3*86400000).toISOString()")
         )
-        for area in PACKS:
-            for track in area["tracks"]:
-                for lesson in track["lessons"]:
-                    nav(page, "revisoes")
-                    page.locator(
-                        '[data-hub=review][data-value="' + lesson["id"] + '"]'
-                    ).click()
-                    assert finish(page) == 1
-        print("Rodada de 60 revisões", number, flush=True)
+        for lesson_id, count in reviews.items():
+            if number <= count:
+                nav(page, "revisoes")
+                page.locator(f'[data-hub=review][data-value="{lesson_id}"]').click()
+                assert finish(page, visited) == 1
+        print("Rodada de revisões", number, flush=True)
     nav(page, "revisoes")
     assert not page.locator("[data-hub=review]").count()
-    assert (
-        page.evaluate(
-            f"{STORE}.hub.events.filter(x=>x.type==='practice_correct').length"
-        )
-        == 386
+    assert Counter(visited) == expected
+    correct = page.evaluate(
+        f"{STORE}.hub.events.filter(e=>e.type==='practice_correct').map(e=>e.question)"
     )
-    print("386 itens distintos percorridos pela interface.", flush=True)
+    assert Counter(correct) == expected
+    print(f"{len(expected)} itens distintos corrigidos pela interface.", flush=True)
 
 
 def screens(page):

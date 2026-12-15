@@ -203,6 +203,9 @@ function pulseDrill(muted) {
     <label>Altura das zonas <select data-zone-row>
       <option value="15">Alta</option><option value="22" selected>Central</option><option value="29">Baixa</option>
     </select></label>
+    <label>Sensibilidade do gesto <select data-gesture-range>
+      <option value="8" selected>Normal</option><option value="6">Sensível (gesto mais curto)</option>
+    </select></label>
     <label><input type="checkbox" data-swap-pads> Trocar lados</label>
     <button type="button" class="hub-btn" data-zone-reset>Redefinir altura</button>
     <details open><summary>Como tocar com a câmera</summary>

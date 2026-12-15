@@ -298,6 +298,25 @@ def camera_scene(page, kit):
     page.evaluate("strikes.length = 0")
     page.wait_for_timeout(600)
     assert page.evaluate("strikes") == []
+    sensitivity = kit.get_by_label("Sensibilidade do gesto")
+    expect(sensitivity).to_have_value("8")
+    for setting, expected_hits in [("8", []), ("6", ["a"]), ("8", [])]:
+        page.evaluate("frameAt(130,52,'black','black')")
+        page.wait_for_timeout(650)
+        sensitivity.select_option(setting)
+        page.wait_for_timeout(200)
+        for y in (52, 60, 68, 76, 84, 92):
+            page.evaluate("y => frameAt(130,y)", y)
+            page.wait_for_timeout(100)
+        page.wait_for_timeout(650)
+        assert page.evaluate("strikes") == expected_hits
+        page.evaluate("strikes.length = 0")
+    sensitivity.select_option("6")
+    # Small jitter entirely inside the strike band cannot arm a stroke.
+    for y in (78, 80, 78, 80, 78):
+        page.evaluate("y => frameAt(130,y)", y)
+        page.wait_for_timeout(110)
+    assert page.evaluate("strikes") == []
     # Change exposure globally, then move a narrow marker down the gap between pads.
     for background in ("#aaa", "#444", "black"):
         page.evaluate("bg => frameAt(94,10,'white',bg,4)", background)
@@ -308,6 +327,7 @@ def camera_scene(page, kit):
     page.wait_for_timeout(650)
     assert page.evaluate("strikes") == []
 
+    sensitivity.select_option("8")
     kit.get_by_label("Som da bateria").check()
     page.evaluate("""() => {
       window.voices = [];
@@ -422,6 +442,7 @@ def camera_scene(page, kit):
     height.press("Home")
     expect(height).to_have_value("15")
     page.set_viewport_size({"width": 320, "height": 640})
+    sensitivity.select_option("6")
     button.press("Enter")
     expect(video).to_be_hidden()
     assert measure_reads("Câmera fechada") == 0
@@ -430,6 +451,7 @@ def camera_scene(page, kit):
     expect(video).to_be_visible()
     expect(height).to_have_value("22")
     expect(help_text).to_be_visible()
+    expect(sensitivity).to_have_value("8")
     expect(first_stroke).to_be_empty()
     calls = page.evaluate("cameraCalls")
     page.evaluate("fixtureStream.getVideoTracks()[0].dispatchEvent(new Event('ended'))")

@@ -3,7 +3,7 @@
 const rows = 36;
 const halfBand = 3;
 
-function watchMotion(video, stage, targetRow, warning, firstStroke) {
+function watchMotion(video, stage, targetRow, liftRows, warning, firstStroke) {
   const canvas = document.createElement('canvas');
   canvas.width = 48;
   canvas.height = rows;
@@ -93,7 +93,7 @@ function watchMotion(video, stage, targetRow, warning, firstStroke) {
       if (count > 210) { zone.locked = true; zone.top = -Infinity; }
       if (zone.locked) return;
       const center = sum/count;
-      if (center < targetRow - 8) zone.top = now;
+      if (center < targetRow - liftRows) zone.top = now;
       if (Math.abs(center - targetRow) <= halfBand && now-zone.top < 550) {
         zone.locked = true;
         zone.top = -Infinity;
@@ -146,6 +146,7 @@ export function bindCamera(main) {
   function align() {
     const {video, options} = session;
     const stage = video.parentElement;
+    const liftRows = Number(options.querySelector('[data-gesture-range]').value);
     const row = Number(options.querySelector('[data-zone-row]').value);
     stage.style.setProperty('--strike-height', (100 * row / rows) + '%');
     stage.style.setProperty('--strike-band', (200 * halfBand / rows) + '%');
@@ -155,7 +156,7 @@ export function bindCamera(main) {
     session.stopMotion?.();
     session.stopMotion = undefined;
     if (options.querySelector('[data-gesture]').checked)
-      session.stopMotion = watchMotion(video, stage, row, warning, options.querySelector('[data-first-stroke]'));
+      session.stopMotion = watchMotion(video, stage, row, liftRows, warning, options.querySelector('[data-first-stroke]'));
   }
   main.addEventListener('change', event => {
     if (!session) return;
@@ -163,7 +164,7 @@ export function bindCamera(main) {
       const stage = session.video.parentElement;
       stage.append(stage.querySelector(event.target.checked ? '[data-pad=a]' : '[data-pad=s]'));
       align();
-    } else if (event.target.matches('[data-gesture], [data-zone-row]')) align();
+    } else if (event.target.matches('[data-gesture], [data-zone-row], [data-gesture-range]')) align();
   });
   main.addEventListener('click', async event => {
     if (session && event.target.closest('[data-zone-reset]')) {
@@ -191,6 +192,7 @@ export function bindCamera(main) {
       if (session !== current) return;
       video.hidden = false;
       video.parentElement.classList.add('camera-on');
+      current.options.querySelector('[data-gesture-range]').selectedIndex = 0;
       current.options.querySelector('[data-zone-row]').selectedIndex = 1;
       align();
       current.options.hidden = false;

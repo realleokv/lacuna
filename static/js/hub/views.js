@@ -189,6 +189,11 @@ function pulseDrill(muted) {
   </fieldset>
   <fieldset class="mini-task"><legend>Bateria experimental</legend>
     <p>Toque nos pads ou, com um deles em foco, use A para bumbo e S para chimbal.</p>
+    <button type="button" class="hub-btn" data-drum-mode aria-expanded="false" aria-controls="drum-guide">Praticar padrão</button>
+    <div id="drum-guide" hidden>
+      <ol class="pulse-model">${['Bumbo', 'Chimbal', 'Bumbo', 'Chimbal'].map(name => `<li>${name}</li>`).join('')}</ol>
+      <button type="button" class="hub-btn" data-drum-retry>Nova tentativa</button>
+    </div>
     <label><input type="checkbox" ${muted ? '' : 'checked'}> Som da bateria</label>
     <div class="hub-actions"><button type="button" class="hub-btn" data-pad="a" aria-keyshortcuts="A">Bumbo · A</button>
     <button type="button" class="hub-btn" data-pad="s" aria-keyshortcuts="S">Chimbal · S</button></div>

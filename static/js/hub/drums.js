@@ -44,13 +44,42 @@ export function bindDrums(main) {
     pad.closest('fieldset').querySelector(`[data-pad="${key}"]`).click();
   });
   main.addEventListener('click', async (event) => {
-    const pad = event.target.closest('[data-pad]');
-    if (!pad) return;
-    const kit = pad.closest('fieldset');
+    const control = event.target.closest('[data-pad], [data-drum-mode], [data-drum-retry]');
+    if (!control) return;
+    const kit = control.closest('fieldset');
+    const guide = kit.querySelector('#drum-guide');
+    const mode = kit.querySelector('[data-drum-mode]');
     const status = kit.querySelector('[role=status]');
-    status.textContent = pad.dataset.pad === 'a' ? 'Bumbo' : 'Chimbal';
+    const steps = guide.querySelectorAll('li');
+    const prompt = index => `Tempo ${index + 1} de ${steps.length}: ${steps[index].textContent}.`;
+    if (!control.hasAttribute('data-pad')) {
+      if (control === mode) {
+        guide.hidden = !guide.hidden;
+        mode.setAttribute('aria-expanded', String(!guide.hidden));
+        mode.textContent = guide.hidden ? 'Praticar padrão' : 'Voltar ao toque livre';
+      }
+      guide.dataset.step = '0';
+      status.textContent = guide.hidden ? 'Toque livre.' : prompt(0);
+      kit.querySelector('[data-pad]').focus();
+      return;
+    }
+    const name = control.dataset.pad === 'a' ? 'Bumbo' : 'Chimbal';
+    if (guide.hidden) {
+      status.textContent = name;
+    } else {
+      const index = Number(guide.dataset.step);
+      if (index >= steps.length) return;
+      if (name !== steps[index].textContent) {
+        status.textContent = `Você tocou ${name}. ${prompt(index)}`;
+      } else {
+        guide.dataset.step = String(index + 1);
+        status.textContent = index + 1 === steps.length
+          ? 'Padrão concluído! Você alternou os quatro tempos.'
+          : prompt(index + 1);
+      }
+    }
     if (!kit.querySelector('input').checked) return;
-    try { await play(pad.dataset.pad); }
+    try { await play(control.dataset.pad); }
     catch { status.textContent += ' · Áudio indisponível.'; }
   });
 }

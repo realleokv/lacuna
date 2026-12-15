@@ -199,9 +199,9 @@ def camera_scene(page, kit):
         const canvas = document.createElement("canvas");
         canvas.width = 192; canvas.height = 144;
         const ctx = canvas.getContext("2d");
-        window.frameAt = (x,y) => {
-          ctx.fillStyle = "black"; ctx.fillRect(0,0,192,144);
-          ctx.fillStyle = "white"; ctx.fillRect(x,y,32,20);
+        window.frameAt = (x,y, color="white", background="black", width=32) => {
+          ctx.fillStyle = background; ctx.fillRect(0,0,192,144);
+          ctx.fillStyle = color; ctx.fillRect(x,y,width,20);
         };
         window.fixtureStream = canvas.captureStream(25);
         frameAt(130,10);
@@ -230,13 +230,37 @@ def camera_scene(page, kit):
     kit.get_by_label("Movimento experimental").check()
     page.wait_for_timeout(600)
     assert page.evaluate("strikes") == []
-    for x, expected in [(130,"a"), (32,"s")]:
+    # Change exposure globally, then move a narrow marker down the gap between pads.
+    for background in ("#aaa", "#444", "black"):
+        page.evaluate("bg => frameAt(94,10,'white',bg,4)", background)
+        page.wait_for_timeout(180)
+    for y in (10, 34, 62, 92):
+        page.evaluate("y => frameAt(94,y,'white','black',4)", y)
+        page.wait_for_timeout(100)
+    page.wait_for_timeout(650)
+    assert page.evaluate("strikes") == []
+
+    kit.get_by_label("Som da bateria").check()
+    page.evaluate("""() => {
+      window.voices = [];
+      for (const [type, pad] of [[OscillatorNode,'a'], [AudioBufferSourceNode,'s']]) {
+        const start = type.prototype.start;
+        type.prototype.start = function(...args) {
+          voices.push(pad);
+          return start.apply(this, args);
+        };
+      }
+    }""")
+    expected = []
+    for x, pad, color in [(130,"a","white"), (130,"a","red"), (32,"s","red")]:
         for y in (10,24,40,60,80,98):
-            page.evaluate("([x,y]) => frameAt(x,y)", [x,y])
+            page.evaluate("args => frameAt(...args)", [x,y,color])
             page.wait_for_timeout(100)
-        page.wait_for_timeout(600)
-        assert page.evaluate("strikes.at(-1)") == expected
-    assert page.evaluate("strikes") == ["a","s"]
+        # Hold the last frame beyond the rearm interval: no extra hit.
+        page.wait_for_timeout(650)
+        expected.append(pad)
+        assert page.evaluate("strikes") == expected
+        assert page.evaluate("voices") == expected
     button.press("Enter")
     expect(video).to_be_hidden()
     assert page.evaluate("fixtureStream.getVideoTracks()[0].readyState") == "ended"

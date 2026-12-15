@@ -19,7 +19,11 @@ function watchMotion(video, stage) {
       let count = 0, sum = 0;
       for (let y=2; y<34; y++) for (let x=side*24+2; x<side*24+22; x++) {
         const i = 4*(48*y+x);
-        if (Math.abs(frame[i+1]-previous[i+1]) > 30) { count++; sum += y; }
+        // Average RGB change so a stroke need not contrast in green alone.
+        const change = Math.abs(frame[i] - previous[i])
+          + Math.abs(frame[i + 1] - previous[i + 1])
+          + Math.abs(frame[i + 2] - previous[i + 2]);
+        if (change > 3 * 30) { count++; sum += y; }
       }
       if (count < 7) {
         if (now-zone.last > 450) zone.locked = false;

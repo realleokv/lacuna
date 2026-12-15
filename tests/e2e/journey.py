@@ -45,6 +45,7 @@ parser.add_argument(
     action="store_true",
     help="Valida reinício real do navegador, preservação do acervo, corrupção e recuperação HTTP.",
 )
+parser.add_argument("--resume", action="store_true", help="Verifica a retomada de uma prática após concluir outra.")
 parser.add_argument("--port", type=int, default=5260)
 args = parser.parse_args()
 ROOT_URL = f"http://127.0.0.1:{args.port}"
@@ -180,6 +181,31 @@ def ribbon_practice(browser, equivalent):
         expect(page.get_by_role("link", name="Voltar à trilha")).to_be_visible()
         assert seen == {f"mat-fracoes.{i}" for i in (1, 2, 3, 7, 8, 9, 10, 11, 12)}
     page.close()
+
+
+def resume_after_completion(page):
+    nav(page, "trilha/mat-bases")
+    page.get_by_role("link", name="Partes de um inteiro").click()
+    page.get_by_role("button", name="Começar prática").click()
+    field = page.locator("#hub-answer input[name=answer]")
+    field.fill("2/9")
+    page.get_by_role("button", name="Pedir pista 1 de 2").click()
+    first_hint = page.locator("#hint-1").inner_text()
+    page.get_by_role("link", name="Pausar e voltar ao painel").click()
+    resume = page.get_by_role("link", name="Continuar atividade", exact=True)
+    expect(resume).to_be_visible()
+    nav(page, "trilha/mat-bases")
+    page.get_by_role("link", name="Repartir em grupos").click()
+    page.get_by_role("button", name="Começar prática").click()
+    assert finish(page) == 3
+    page.get_by_role("link", name="Ver recomendação").click()
+    page.reload()
+    expect(resume).to_be_visible()
+    audit(page, "retomada no painel")
+    resume.press("Enter")
+    expect(page.get_by_role("heading", name=BANK["mat-fracoes.1"]["prompt"])).to_be_visible()
+    expect(field).to_have_value("2/9")
+    expect(page.locator("#hint-1")).to_have_text(first_hint)
 
 
 def journey(page):
@@ -481,7 +507,9 @@ try:
         )
         page.set_default_timeout(7000)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        if args.audit:
+        if args.resume:
+            resume_after_completion(page)
+        elif args.audit:
             screens(page)
         elif args.sweep:
             sweep(page)

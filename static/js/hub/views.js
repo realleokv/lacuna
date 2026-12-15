@@ -67,8 +67,14 @@ function tile(area, h) {
 function dashboard(h, idx, s, session) {
   const r = recommendation(h, idx.lessons, Date.now(), session),
     m = stats(h);
-  const resumable = h.runs[h.resume];
+  const selected = h.runs[h.resume];
+  let resumable = selected && selected.index < selected.ids.length ? selected : null;
   const classic = !resumable && s.active;
+  if (!resumable && !classic) {
+    resumable = Object.values(h.runs)
+      .filter((run) => run.index < run.ids.length)
+      .sort((a, b) => b.started - a.started)[0];
+  }
   return box(
     head(
       'Meu painel',

@@ -987,31 +987,60 @@ body[data-observatory='true'] .hub-feature > div:first-child {
 }
 .camera-on [data-pad]:focus-visible { outline-offset:-4px; }
 .camera-on [data-pad] span { background:#211f32; color:white; padding:.2em .55em; border-radius:8px; }
+/* The kick faces the player. Its dark rear hoop sits behind the offset head. */
 .camera-on i {
-  display:block; width:80%; height:35%; position:relative; margin-bottom:12%;
-  transform-style:preserve-3d; transform:rotateX(14deg) rotateZ(-8deg);
-  border-radius:50% / 22%; border:2px solid #39313c;
-  background:repeating-linear-gradient(90deg,transparent 0 23%,#877b7e 24%,#efe8db 26%,transparent 28%),linear-gradient(90deg,#442429,#b9523f 32%,#80352e 65%,#321e28);
-  box-shadow:inset 0 -5px #8a8384,0 6px 9px #16132180;
+  display: block;
+  width: 80%;
+  height: 36%;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: rotateZ(-8deg) rotateY(-12deg);
+  background: repeating-linear-gradient(8deg, transparent 0 12%, #32191c55 13% 14%, transparent 15% 22%),
+              linear-gradient(160deg, #f0a279, #b25333 38%, #71332d 68%, #371f23);
+  box-shadow: inset -3px 0 0 #a39988, inset -6px 0 0 #352727, 3px 6px 6px #0d10275c;
 }
-.camera-on i::before {
-  content:''; position:absolute; inset:-3% -1% auto; height:48%; border-radius:50%;
-  background:radial-gradient(ellipse at 37% 35%,#fff7e6,#e2d6be 65%,#837c76);
-  border:3px ridge #c8bfad;
+.camera-on [data-pad=a] i::before {
+  content: '';
+  position: absolute;
+  inset: 3% 15% -2% -2%;
+  border-radius: 50%;
+  border: 3px solid #d4c9b8;
+  background: radial-gradient(ellipse at 66% 72%, #25262d 0 7%, #69665f 8%, transparent 9%),
+              radial-gradient(ellipse at 32% 25%, #fff8e4, #dfd5bd 60%, #aca18e 94%);
+  box-shadow: inset 1px 2px 4px #514b46, 2px 2px 0 #554743, 4px 3px 4px #311c2273;
 }
+.camera-on [data-pad=a] i::after {
+  content: '';
+  position: absolute;
+  right: 4%; top: 31%; width: 13%; height: 6%;
+  border-radius: 3px;
+  background: linear-gradient(#f2eadb, #81796c 55%, #312e32);
+  box-shadow: -2px 1.2em 0 #a79c8b;
+}
+/* Two brass plates share a spindle; only the upper plate rocks at impact. */
 .camera-on [data-pad=s] i {
-  height:9%; margin-bottom:45%; transform:rotateX(20deg) rotateZ(9deg);
-  border-radius:50%; background:#806028; border-color:#6c5028;
+  height: 13%;
+  transform: rotateZ(6deg);
+  background: linear-gradient(160deg, #a67f43, #ebcb87 28%, #896133 64%, #483523);
+  box-shadow: inset 0 -2px 0 #59422a, 2px 4px 4px #0d102752;
 }
 .camera-on [data-pad=s] i::before {
-  inset:-14% 0 5%; height:auto; border:1px solid #ddb76b;
-  background:radial-gradient(ellipse at center,#493a25 2%,#dfba73 4%,transparent 22%),repeating-radial-gradient(ellipse,#0000 0 4px,#59452055 5px),conic-gradient(#987339,#fff1b3,#a67735,#eac77c,#987339);
+  content: '';
+  position: absolute;
+  inset: -17% 0 17%;
+  border-radius: 50%;
+  border-bottom: 2px solid #876433;
+  background: radial-gradient(ellipse at 50% 45%, #444047 0 3%, #e7cb8e 4% 7%, transparent 19%),
+              repeating-radial-gradient(ellipse, transparent 0 4%, #75552236 5%, transparent 6%),
+              conic-gradient(from 18deg, #b28a46, #72522e, #e2bf7d, #936b3b, #ffebac, #b28a46);
+  box-shadow: 1px 2px 2px #422c1d88;
 }
 .camera-on [data-pad=s] i::after {
-  content:''; position:absolute; left:49%; top:70%; width:5%; height:450%; z-index:-1;
-  background:linear-gradient(90deg,#343540,#e1e0d4,#53555e); transform:rotateZ(-9deg);
+  content: '';
+  position: absolute; left: 48%; top: 96%; width: 4%; height: 200%;
+  transform: rotateZ(-6deg); transform-origin: top;
+  background: linear-gradient(90deg,#4a4547,#e1ded4 40%,#767779 66%,#383940);
 }
-
 .camera-options select { min-height: 44px; }
 .camera-on [data-pad]::before {
   content: '';

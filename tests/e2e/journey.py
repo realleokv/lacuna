@@ -218,8 +218,27 @@ def camera_scene(page, kit):
     await_open.tap()
     expect(video).to_be_visible()
     expect(video).to_have_class("mirrored")
-    kit.locator("[data-pad=s]").tap()
+    scene = kit.locator(".drum-stage")
+    kick = kit.locator("[data-pad=a]")
+    hat = kit.locator("[data-pad=s]")
+    for width, height in [(320, 640), (740, 360)]:
+        page.set_viewport_size({"width": width, "height": height})
+        audit(page, "pads com câmera")
+        bounds = scene.bounding_box()
+        assert abs(bounds["width"] / bounds["height"] - 4/3) < 0.02
+        for pad in (kick, hat):
+            box = pad.bounding_box()
+            assert box["width"] >= 44 and box["height"] >= 44
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.emulate_media(reduced_motion="no-preference")
+    kick.press("Enter")
+    expect(kit.get_by_role("status")).to_have_text("Bumbo")
+    hat.tap()
     expect(kit.get_by_role("status")).to_have_text("Chimbal")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_timeout(230)
+    kick.press("s")
+    assert scene.evaluate("el=>el.getAnimations({subtree:true}).length") == 0
     kit.evaluate("""el => {
       window.strikes = [];
       el.addEventListener('click', e => {

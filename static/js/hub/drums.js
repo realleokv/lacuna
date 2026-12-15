@@ -66,7 +66,13 @@ export function bindDrums(main) {
       return;
     }
     if (control.closest('.camera-on') && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.body.dataset.reducedMotion !== 'true') {
-      control.querySelector('i').animate([{filter:'brightness(1.6)'}, {filter:'brightness(1)'}], 150);
+      const model = control.querySelector('i');
+      if (control.dataset.pad === 'a') {
+        model.animate([{scale:'0.96 0.90'}, {scale:'1'}], {duration:140, easing:'ease-out'});
+      } else {
+        model.animate([{rotate:'-5deg'}, {rotate:'3deg'}, {rotate:'0deg'}],
+          {duration:210, easing:'ease-out', pseudoElement:'::before'});
+      }
     }
     const name = control.dataset.pad === 'a' ? 'Bumbo' : 'Chimbal';
     if (guide.hidden) {

@@ -1,11 +1,11 @@
 import { bindCamera } from './drum-camera.js';
 let context;
 
-async function play(key, enabled = () => true) {
+async function play(key, enabled = () => true, signal) {
   const Audio = window.AudioContext || window.webkitAudioContext;
   context ??= new Audio();
   if (context.state !== 'running') await context.resume();
-  if (!enabled()) return;
+  if (signal?.aborted || !enabled()) return;
   const now = context.currentTime;
   const kick = key === 'a';
   const click = key === 'click';
@@ -31,7 +31,13 @@ async function play(key, enabled = () => true) {
     filter.frequency.value = 6000;
     voice.connect(filter).connect(gain);
   }
-  voice.onended = () => { voice.disconnect(); gain.disconnect(); };
+  const stop = () => voice.stop();
+  signal?.addEventListener('abort', stop, {once:true});
+  voice.onended = () => {
+    signal?.removeEventListener('abort', stop);
+    voice.disconnect();
+    gain.disconnect();
+  };
   voice.start(now);
   voice.stop(now + duration);
 }
@@ -56,6 +62,14 @@ export function bindDrums(main) {
     const counter = kit.querySelector(preview ? '[data-preview-beat]' : '[data-beat]');
     const tempo = kit.querySelector('[data-tempo]');
     const sound = kit.querySelector('input[type=checkbox]');
+    let notes = new AbortController();
+    function muteNotes() {
+      if (!sound.checked) {
+        notes.abort();
+        notes = new AbortController();
+      }
+    }
+    sound.addEventListener('change', muteNotes);
     let beat = 0, timer;
     let active = true;
     const observer = new MutationObserver(() => {
@@ -64,6 +78,8 @@ export function bindDrums(main) {
     observer.observe(main, {subtree:true, childList:true, attributes:true, attributeFilter:['hidden']});
     stopClock = () => {
       active = false;
+      sound.removeEventListener('change', muteNotes);
+      notes.abort();
       clearTimeout(timer);
       observer.disconnect();
       counter.textContent = '';
@@ -77,7 +93,7 @@ export function bindDrums(main) {
       beat = beat % 4 + 1;
       counter.textContent = 'Tempo ' + beat + (preview ? ' · ' + note : '');
       const key = preview ? {Bumbo:'a', Chimbal:'s'}[note] : 'click';
-      if (key && sound.checked) play(key, () => active && sound.checked).catch(() => {
+      if (key && sound.checked) play(key, () => active && sound.checked, notes.signal).catch(() => {
         if (active) kit.querySelector('[role=status]').textContent = 'Áudio indisponível.';
       });
       timer = setTimeout(tick, 60000 / Number(tempo.value));

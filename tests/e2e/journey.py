@@ -683,6 +683,64 @@ def metronome_drill(browser):
         sound.check()
         kit.locator("[data-tempo]").select_option("90")
         saved = page.evaluate("localStorage.getItem('lacuna:v1')")
+        install_camera_fixture(page)
+        kit.get_by_role("button", name="Abrir câmera 3D").click()
+        expect(kit.locator("video")).to_be_visible()
+        page.evaluate("""() => {
+          window.noteStarts = [];
+          for (const type of [OscillatorNode, AudioBufferSourceNode]) {
+            const start = type.prototype.start;
+            type.prototype.start = function(...args) {
+              noteStarts.push(type.name);
+              return start.apply(this, args);
+            };
+          }
+        }""")
+        button.click()
+        expect(preview).to_be_disabled()
+        preview.evaluate("el => el.click()")
+        expect(beat).to_be_empty()
+        button.click()
+        expect(preview).to_be_enabled()
+        before = page.evaluate("noteStarts.length")
+        # Mute inside the 180 ms kick, then sample recent audio, not its history.
+        remaining = preview.evaluate("""async el => {
+          el.click();
+          await new Promise(r => setTimeout(r, 25));
+          const sound = el.closest('fieldset').querySelector('input[type=checkbox]');
+          meter.fftSize = 256;
+          sound.click();
+          await new Promise(r => setTimeout(r, 40));
+          const samples = new Float32Array(256);
+          meter.getFloatTimeDomainData(samples);
+          return Math.max(...samples.map(Math.abs));
+        }""")
+        assert remaining == 0, ("sinal digital após mute", remaining)
+        expect(beat).to_have_text("Tempo 3 · Chimbal")
+        assert output_peak(page) == 0
+        expect(beat).to_be_empty()
+        sound.check()
+        page.wait_for_timeout(900)
+        assert page.evaluate("n => noteStarts.slice(n)", before) == ["OscillatorNode"]
+        assert output_peak(page) == 0
+        expect(preview).to_have_text("Prévia do padrão")
+        expect(button).to_be_enabled()
+        preview.click()
+        page.evaluate("""() => {
+          Object.defineProperty(document,'hidden',{configurable:true,value:true});
+          document.dispatchEvent(new Event('visibilitychange'));
+          delete document.hidden;
+          document.dispatchEvent(new Event('visibilitychange'));
+        }""")
+        after_hide = page.evaluate("noteStarts.length")
+        page.wait_for_timeout(2900)
+        assert page.evaluate("noteStarts.length") == after_hide
+        assert output_peak(page) == 0
+        assert page.evaluate("fixtureStream.getTracks().every(t => t.readyState === 'ended')")
+        expect(kit.get_by_role("button", name="Abrir câmera 3D")).to_be_visible()
+        expect(button).to_be_enabled()
+        expect(preview).to_have_text("Prévia do padrão")
+        expect(guide).to_have_attribute("data-step", "0")
         preview.click()
         expect(button).to_be_disabled()
         for label in ("Tempo 1 · Bumbo", "Tempo 2 · Pausa", "Tempo 3 · Chimbal", "Tempo 4 · Bumbo"):

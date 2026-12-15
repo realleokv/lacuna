@@ -360,7 +360,15 @@ def camera_scene(page, kit):
     calls = page.evaluate("cameraCalls")
     voices = page.evaluate("voices.length")
     kit.evaluate("el => el.addEventListener('click', e => {if(e.target.closest('[data-pad]')) strikes.push('hit')})")
+    # Blue-only movement must register once, then a stationary blue marker stays silent.
+    initial_hits = page.evaluate("strikes.length")
+    for y in (10,24,40,60,80,98):
+        page.evaluate("y => frameAt(130,y,'blue')", y)
+        page.wait_for_timeout(100)
+    expect(kit.get_by_role("status")).to_have_text("Bumbo")
+    page.wait_for_timeout(650)
     hits = page.evaluate("strikes.length")
+    assert hits == initial_hits + 1
     page.evaluate("""() => {
       Object.defineProperty(document, 'hidden', {configurable:true, value:true});
       document.dispatchEvent(new Event('visibilitychange'));

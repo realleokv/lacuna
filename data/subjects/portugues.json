@@ -987,6 +987,98 @@
               "source_or_author": "Lacuna • material autoral",
               "accessibility": "Texto e teclado",
               "version": 1
+            },
+            {
+              "id": "pt-paragrafo.7",
+              "concept_id": "pt-paragrafo",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "Leia: “O museu criou visitas guiadas para famílias. Aos domingos, mediadores apresentam objetos do acervo e respondem às perguntas dos visitantes. A iniciativa tornou a visita mais acessível a diferentes idades.” Qual frase expressa melhor a ideia central?",
+              "difficulty": 1,
+              "validator": "As visitas guiadas ajudam famílias de diferentes idades a aproveitar o museu.",
+              "options": [
+                "As visitas guiadas ajudam famílias de diferentes idades a aproveitar o museu.",
+                "Os mediadores trabalham aos domingos.",
+                "O acervo do museu contém objetos antigos."
+              ],
+              "feedback": "A ideia central reúne o foco do parágrafo e o efeito apresentado no fechamento.",
+              "hints": [
+                "Procure a afirmação mais ampla, apoiada pelos detalhes das outras frases.",
+                "Veja qual opção engloba tanto a atividade descrita quanto o benefício mencionado."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "pt-paragrafo.8",
+              "concept_id": "pt-paragrafo",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "Um parágrafo defende que um aplicativo de transporte facilita o acesso a serviços do bairro. Qual frase foge desse foco?",
+              "difficulty": 2,
+              "validator": "A praça central recebeu bancos novos no mês passado.",
+              "options": [
+                "O mapa do aplicativo indica o trajeto até a clínica.",
+                "A praça central recebeu bancos novos no mês passado.",
+                "O usuário pode comparar horários de ônibus."
+              ],
+              "feedback": "A frase sobre os bancos não trata do aplicativo nem do acesso a serviços.",
+              "hints": [
+                "Leia a afirmação e sublinhe suas duas ideias principais.",
+                "Pergunte que função cada frase teria para sustentar essa afirmação."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "pt-paragrafo.9",
+              "concept_id": "pt-paragrafo",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "A afirmação é: “Com o novo sistema, o jardim precisou de menos água para continuar saudável.” A evidência é: “O consumo semanal caiu de 900 para 620 litros, e as plantas se mantiveram saudáveis.” Qual frase faz a ponte mais clara entre a evidência e a afirmação?",
+              "difficulty": 3,
+              "validator": "O jardim se manteve saudável mesmo usando 280 litros a menos por semana.",
+              "options": [
+                "As plantas do jardim têm folhas verdes.",
+                "O jardim se manteve saudável mesmo usando 280 litros a menos por semana.",
+                "O sistema foi instalado numa terça-feira."
+              ],
+              "feedback": "O consumo caiu 280 litros por semana, e a saúde das plantas foi mantida. Juntas, essas informações sustentam a afirmação.",
+              "hints": [
+                "Uma boa ponte explica o que os dados significam para a afirmação.",
+                "A resposta precisa considerar tanto o consumo quanto o estado das plantas."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "pt-paragrafo.10",
+              "concept_id": "pt-paragrafo",
+              "role": "practice",
+              "format": "order",
+              "prompt": "Ordene as frases para formar um parágrafo sobre a oficina de conserto de brinquedos: comece pelo contexto, apresente uma evidência e feche explicando seu sentido.",
+              "difficulty": 3,
+              "validator": [
+                "No centro comunitário, voluntários abriram uma oficina mensal para consertar brinquedos.",
+                "No primeiro mês, 18 brinquedos foram reparados em vez de descartados.",
+                "Esse resultado mostra como pequenos reparos podem prolongar o uso dos objetos."
+              ],
+              "options": [
+                "Esse resultado mostra como pequenos reparos podem prolongar o uso dos objetos.",
+                "No primeiro mês, 18 brinquedos foram reparados em vez de descartados.",
+                "No centro comunitário, voluntários abriram uma oficina mensal para consertar brinquedos."
+              ],
+              "feedback": "A sequência apresenta a iniciativa, oferece um resultado concreto e encerra interpretando o que ele demonstra.",
+              "hints": [
+                "Identifique qual frase apresenta a situação e qual contém um dado observado.",
+                "Depois do contexto vem a evidência; o fechamento explica o que esse dado permite concluir."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
             }
           ],
           "mini": {

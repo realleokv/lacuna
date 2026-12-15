@@ -55,7 +55,7 @@ const choices = (rows, value) =>
 const countDone = (h, lessons) =>
   lessons.filter((l) => finished(h, 'lesson_completed', l.id)).length;
 const runLink = (run) =>
-  link('atividade', run.key, 'Continuar atividade', 'primary');
+  `<a class="hub-btn primary" href="${path('atividade', run.key)}" aria-describedby="dashboard-activity-title">Continuar atividade</a>`;
 const readyReviews = (h, idx, session) =>
   idx.lessons.filter(
     (l) => due(h, l.id, Date.now(), session) && freshReview(h, l),
@@ -81,7 +81,7 @@ function dashboard(h, idx, s, session) {
       h.name ? 'Oi, ' + h.name + '.' : 'Seu espaço de estudo.',
     ) +
       `
-  <div class="hub-feature"><div><span class="kicker">${resumable || classic ? 'De onde você parou' : 'Sugestão do Lumi'}</span><h2>${e(resumable ? targetTitle(resumable, idx) : classic ? 'Matemática · atividade em andamento' : r.lesson.title)}</h2><p>${e(resumable || classic ? 'Sua atividade está salva neste navegador.' : r.reason)}</p>
+  <div class="hub-feature"><div><span class="kicker">${resumable || classic ? 'De onde você parou' : 'Sugestão do Lumi'}</span><h2 id="dashboard-activity-title">${e(resumable ? targetTitle(resumable, idx) : classic ? 'Matemática · atividade em andamento' : r.lesson.title)}</h2><p>${e(resumable || classic ? 'Sua atividade está salva neste navegador.' : r.reason)}</p>
   ${resumable ? runLink(resumable) : classic ? link('diagnostico', '', 'Retomar atividade', 'primary') : r.review ? action('review', r.lesson.id, 'Abrir revisão', 'primary') : link('licao', r.lesson.id, 'Abrir microaula', 'primary')}
   ${link('explorar', '', 'Escolher uma área')}</div><div class="feature-lumi">${lumiSVG(s.lumi, 'happy')}</div></div>
   <div class="hub-grid two"><article class="hub-card"><span class="kicker">Seu progresso</span><h2>Nível ${m.level} · ${m.xp} XP</h2><p>${m.lessons}/${idx.lessons.length} aulas concluídas · ${m.coins} moedas</p>${link('perfil', '', 'Ver perfil')}</article>

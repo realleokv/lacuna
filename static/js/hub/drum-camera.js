@@ -22,7 +22,7 @@ function watchMotion(video, stage, targetRow, warning, firstStroke) {
   let previous;
   let lowLight = false;
   let lightChangedAt;
-  function updateLight(frame, now) {
+  function meanLight(frame) {
     // Sample one pixel per 4×4 block of the existing preview.
     let total = 0;
     for (let y = 2; y < rows; y += 4) {
@@ -31,7 +31,9 @@ function watchMotion(video, stage, targetRow, warning, firstStroke) {
         total += (frame[i] + 2 * frame[i + 1] + frame[i + 2]) / 4;
       }
     }
-    const mean = total / ((rows / 4) * (canvas.width / 4));
+    return total / ((rows / 4) * (canvas.width / 4));
+  }
+  function updateLight(mean, now) {
     if (lowLight ? mean < 40 : mean >= 20) {
       lightChangedAt = undefined;
       return;
@@ -42,15 +44,35 @@ function watchMotion(video, stage, targetRow, warning, firstStroke) {
     lightChangedAt = undefined;
     warning.textContent = lowLight ? 'Pouca luz. Ilumine as mãos para facilitar o gesto.' : '';
   }
-  return setInterval(() => {
+  let frameReady = true;
+  let pendingFrame;
+  let mean;
+  const timer = setInterval(() => {
     if (video.readyState < 2) return;
+    const now = performance.now();
+    if (!frameReady) {
+      // The preview still shows the last frame. Only elapsed-time cues can change.
+      updateLight(mean, now);
+      zones.forEach((zone, side) => {
+        if (now - zone.last > 450) zone.locked = false;
+        updateCue(zone, side, now);
+      });
+      return;
+    }
+    if (video.requestVideoFrameCallback) {
+      frameReady = false;
+      pendingFrame = video.requestVideoFrameCallback(() => {
+        frameReady = true;
+        pendingFrame = undefined;
+      });
+    }
     // Match the stage's 4:3 cover crop and the preview's orientation.
     const w = Math.min(video.videoWidth, video.videoHeight * 4 / 3);
     const h = w * 3 / 4;
     ctx.drawImage(video, (video.videoWidth-w)/2, (video.videoHeight-h)/2, w,h, 0,0,48,36);
     const frame = ctx.getImageData(0,0,48,36).data;
-    const now = performance.now();
-    updateLight(frame, now);
+    mean = meanLight(frame);
+    updateLight(mean, now);
     if (previous) zones.forEach((zone, side) => {
       let count = 0, sum = 0;
       for (let y=2; y<34; y++) for (let x=side*24+2; x<side*24+22; x++) {
@@ -81,15 +103,19 @@ function watchMotion(video, stage, targetRow, warning, firstStroke) {
     zones.forEach((zone, side) => updateCue(zone, side, now));
     previous = frame;
   }, 65);
+  return () => {
+    clearInterval(timer);
+    if (pendingFrame !== undefined) video.cancelVideoFrameCallback(pendingFrame);
+  };
 }
 
 export function bindCamera(main) {
   let session;
   function close() {
     if (!session) return;
-    const {stream, button, video, options, timer} = session;
+    const {stream, button, video, options, stopMotion} = session;
     session = null;
-    clearInterval(timer);
+    stopMotion?.();
     stream?.getTracks().forEach(track => track.stop());
     video.srcObject = null;
     video.parentElement.querySelectorAll('[data-rearm]').forEach(cue => cue.hidden = true);
@@ -119,9 +145,10 @@ export function bindCamera(main) {
     stage.querySelectorAll('[data-rearm]').forEach(cue => cue.hidden = true);
     const warning = options.querySelector('[data-light-warning]');
     warning.textContent = '';
-    clearInterval(session.timer);
+    session.stopMotion?.();
+    session.stopMotion = undefined;
     if (options.querySelector('[data-gesture]').checked)
-      session.timer = watchMotion(video, stage, row, warning, options.querySelector('[data-first-stroke]'));
+      session.stopMotion = watchMotion(video, stage, row, warning, options.querySelector('[data-first-stroke]'));
   }
   main.addEventListener('change', event => {
     if (session && event.target.matches('[data-gesture], [data-zone-row]')) align();

@@ -193,6 +193,12 @@ def camera_scene(page, kit):
     # A canvas-backed video track exercises the real preview and motion sampler.
     page.evaluate("""() => {
       window.cameraCalls = 0;
+      window.frameReads = 0;
+      const read = CanvasRenderingContext2D.prototype.getImageData;
+      CanvasRenderingContext2D.prototype.getImageData = function(...args) {
+        if (this.canvas.width === 48 && this.canvas.height === 36) frameReads++;
+        return read.apply(this, args);
+      };
       navigator.mediaDevices.getUserMedia = async constraints => {
         if (constraints.audio !== false) throw Error("Unexpected audio request");
         if (++cameraCalls === 1) throw new DOMException("Denied", "NotAllowedError");
@@ -255,6 +261,14 @@ def camera_scene(page, kit):
         if (pad) strikes.push(pad.dataset.pad);
       });
     }""")
+    def measure_reads(label):
+        start = page.evaluate("frameReads")
+        page.wait_for_timeout(780)
+        count = page.evaluate("frameReads") - start
+        print(f"{label}: {count} leituras em 780 ms", flush=True)
+        return count
+
+    assert measure_reads("Gestos desligados") == 0
     warning = kit.locator("[data-light-warning]")
     page.evaluate("frameAt(130,10,'white','#888')")
     kit.get_by_label("Movimento experimental").check()
@@ -264,6 +278,7 @@ def camera_scene(page, kit):
         .observe(el, {childList:true, subtree:true});
     }""")
     page.wait_for_timeout(300)
+    assert measure_reads("Gestos ligados, quadro estável") == 0
     page.evaluate("frameAt(130,10)")
     page.wait_for_timeout(350)
     page.evaluate("frameAt(130,10,'white','#888')")
@@ -364,6 +379,7 @@ def camera_scene(page, kit):
     page.set_viewport_size({"width": 320, "height": 640})
     button.press("Enter")
     expect(video).to_be_hidden()
+    assert measure_reads("Câmera fechada") == 0
     assert page.evaluate("fixtureStream.getVideoTracks()[0].readyState") == "ended"
     await_open.tap()
     expect(video).to_be_visible()
@@ -404,7 +420,10 @@ def camera_scene(page, kit):
     expect(await_open).to_be_visible()
     await_open.tap()
     expect(video).to_be_visible()
+    # Exercise the interval fallback on the final blue stroke.
+    video.evaluate("el => el.requestVideoFrameCallback = undefined")
     kit.get_by_label("Movimento experimental").check()
+    assert measure_reads("Fallback ativo") > 0
     calls = page.evaluate("cameraCalls")
     voices = page.evaluate("voices.length")
     kit.evaluate("el => el.addEventListener('click', e => {if(e.target.closest('[data-pad]')) strikes.push('hit')})")
@@ -422,9 +441,12 @@ def camera_scene(page, kit):
       document.dispatchEvent(new Event('visibilitychange'));
     }""")
     assert page.evaluate("fixtureStream.getTracks().every(track => track.readyState === 'ended')"), "camera live while hidden"
+    reads_when_hidden = page.evaluate("frameReads")
     for y in (10,24,40,60,80,98):
         page.evaluate("y => frameAt(130,y)", y)
         page.wait_for_timeout(100)
+    assert page.evaluate("frameReads") == reads_when_hidden
+    assert measure_reads("Aba oculta") == 0
     page.evaluate("() => {delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))}")
     expect(await_open).to_be_visible()
     assert page.evaluate("[cameraCalls, voices.length, strikes.length]") == [calls, voices, hits]

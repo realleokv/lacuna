@@ -112,6 +112,7 @@ function watchMotion(video, stage, targetRow, liftRows, warning, firstStroke) {
 
 export function bindCamera(main) {
   const settingsKey = 'lacuna:drum-camera:v1';
+  const unavailable = 'Câmera indisponível. Os pads continuam disponíveis.';
   let session;
   function saveSettings() {
     const panel = session.calibration;
@@ -232,6 +233,10 @@ export function bindCamera(main) {
       video.parentElement.classList.add('camera-on');
       restoreSettings(current.calibration, video.parentElement);
       align();
+      const status = kit.querySelector('[role=status]');
+      if (status.textContent === unavailable)
+        status.textContent = status.dataset.beforeCameraError || 'Toque livre.';
+      delete status.dataset.beforeCameraError;
       current.options.hidden = false;
       current.calibration.hidden = false;
       button.textContent = 'Fechar câmera';
@@ -239,7 +244,9 @@ export function bindCamera(main) {
     } catch {
       if (session !== current) return;
       close();
-      kit.querySelector('[role=status]').textContent = 'Câmera indisponível. Os pads continuam disponíveis.';
+      const status = kit.querySelector('[role=status]');
+      if (status.textContent !== unavailable) status.dataset.beforeCameraError = status.textContent;
+      status.textContent = unavailable;
     }
   });
 }

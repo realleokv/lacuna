@@ -111,7 +111,34 @@ function watchMotion(video, stage, targetRow, liftRows, warning, firstStroke) {
 }
 
 export function bindCamera(main) {
+  const settingsKey = 'lacuna:drum-camera:v1';
   let session;
+  function saveSettings() {
+    const panel = session.calibration;
+    try {
+      if (panel.querySelector('[data-remember-camera]').checked) {
+        sessionStorage.setItem(settingsKey, JSON.stringify({
+          row: panel.querySelector('[data-zone-row]').value,
+          range: panel.querySelector('[data-gesture-range]').value,
+          swapped: panel.querySelector('[data-swap-pads]').checked
+        }));
+      } else {
+        sessionStorage.removeItem(settingsKey);
+      }
+    } catch { /* Camera controls also work when browser storage is unavailable. */ }
+  }
+  function restoreSettings(panel, stage) {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(settingsKey)); } catch {}
+    for (const [selector, value] of [['[data-zone-row]', saved?.row], ['[data-gesture-range]', saved?.range]]) {
+      const select = panel.querySelector(selector);
+      const option = Array.from(select.options).find(item => item.value === value);
+      select.value = (option || select.querySelector('[selected]')).value;
+    }
+    panel.querySelector('[data-remember-camera]').checked = Boolean(saved);
+    panel.querySelector('[data-swap-pads]').checked = saved?.swapped === true;
+    stage.append(stage.querySelector(saved?.swapped === true ? '[data-pad=a]' : '[data-pad=s]'));
+  }
   function close() {
     if (!session) return;
     const {stream, button, video, options, calibration, stopMotion} = session;
@@ -163,6 +190,7 @@ export function bindCamera(main) {
   }
   main.addEventListener('change', event => {
     if (!session) return;
+    if (session.calibration.contains(event.target)) saveSettings();
     if (event.target.matches('[data-swap-pads]')) {
       const stage = session.video.parentElement;
       stage.append(stage.querySelector(event.target.checked ? '[data-pad=a]' : '[data-pad=s]'));
@@ -178,6 +206,7 @@ export function bindCamera(main) {
     }
     if (session && event.target.closest('[data-zone-reset]')) {
       session.calibration.querySelector('[data-zone-row]').selectedIndex = 1;
+      saveSettings();
       align();
       return;
     }
@@ -201,8 +230,7 @@ export function bindCamera(main) {
       if (session !== current) return;
       video.hidden = false;
       video.parentElement.classList.add('camera-on');
-      current.calibration.querySelector('[data-gesture-range]').selectedIndex = 0;
-      current.calibration.querySelector('[data-zone-row]').selectedIndex = 1;
+      restoreSettings(current.calibration, video.parentElement);
       align();
       current.options.hidden = false;
       current.calibration.hidden = false;

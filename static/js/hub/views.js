@@ -221,6 +221,7 @@ function pulseDrill(muted) {
       <option value="8" selected>Normal</option><option value="6">Sensível (gesto mais curto)</option>
     </select></label>
     <label><input type="checkbox" data-swap-pads> Trocar lados</label>
+    <label><input type="checkbox" data-remember-camera> Lembrar ajustes nesta aba</label>
     <button type="button" class="hub-btn" data-zone-reset>Redefinir altura</button>
     </details>
   </fieldset>`;

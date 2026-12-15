@@ -440,6 +440,33 @@ def camera_scene(page, kit):
         };
       }
     }""")
+    # Absolute deadlines avoid accumulating a round trip per synthetic frame.
+    snapshots = page.evaluate("""async () => {
+      const period = 60000 / 90;
+      const origin = performance.now();
+      const waitUntil = t => new Promise(resolve =>
+        setTimeout(resolve, Math.max(0, origin + t - performance.now())));
+      const result = [];
+      const beats = [130, 32, 130, 32, null, 130, 32, 130, 32];
+      for (const [i, x] of beats.entries()) {
+        if (x !== null) {
+          for (const [j, y] of [10, 24, 40, 60, 80, 98].entries()) {
+            await waitUntil(i * period + j * 85);
+            frameAt(x, y);
+          }
+        }
+        await waitUntil((i + 1) * period - 5);
+        result.push([[...strikes], [...voices]]);
+      }
+      return result;
+    }""")
+    played = []
+    for note, snapshot in zip("asas-asas", snapshots, strict=True):
+        if note != "-":
+            played.append(note)
+        assert snapshot == [played, played], (note, snapshot)
+    page.evaluate("strikes.length = voices.length = 0")
+    page.wait_for_timeout(650)
     expected = []
     for x, pad, color in [(130,"a","white"), (130,"a","red"), (32,"s","red")]:
         for y in (10,24,40,60,80,98):

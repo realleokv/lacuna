@@ -67,9 +67,11 @@ O script inicializa e encerra seu próprio servidor de teste. `--browser firefox
 
 Em **Explorar → Música e instrumentos → Ritmo e pulsação → Ver trilha → Encontrar o pulso**, procure **Bateria experimental**. O E2E em Chromium com vídeo sintético já verificou golpes, repouso e encerramento da câmera. A validação em celular físico está pendente.
 
-1. Em retrato, toque em **Abrir câmera 3D**, permita o vídeo e marque **Movimento experimental**. Enquadre sua mão acima do bumbo e use **Altura das zonas** para colocar a faixa ao alcance de um movimento curto.
-2. Desça até a faixa, pare e levante a mão para repetir. Confira se cada descida aciona uma batida do instrumento escolhido e se ficar parado mantém a bateria em silêncio.
-3. Gire para paisagem e repita no chimbal. Troque de aba e volte. Confira se o vídeo fechou, se os pads respondem ao toque e se a câmera só volta ao tocar em **Abrir câmera 3D**.
+1. Abra uma página nova da aula em retrato. Use a instância local no próprio aparelho ou uma conexão HTTPS privada com certificado confiável no celular. Ative **Som da bateria**, deixe o metrônomo parado e mantenha os pads intocados.
+2. Toque em **Abrir câmera 3D**, permita o vídeo e marque **Movimento experimental**. Enquadre o tronco e as mãos. Em **Ajustar câmera**, escolha **Altura das zonas** e recolha o painel.
+3. Faça a primeira batida no ar: levante a mão acima do bumbo e desça até a faixa. Anote separadamente se apareceu **Batida detectada** e se você ouviu o bumbo. Só depois toque no mesmo pad e compare o som.
+4. Para uma descida mais curta, experimente **Sensível (gesto mais curto)** em **Ajustar câmera**. Use **Trocar lados** se preferir a outra mão. Faça uma pausa entre descidas e confira se manter a mão parada deixa a bateria em silêncio.
+5. Gire para paisagem, escolha **Ampliar palco**, tente o chimbal e use **Voltar ao tamanho normal**. Troque de aba e volte. Confira se o vídeo fechou, se os pads respondem ao toque e se a câmera só volta ao tocar em **Abrir câmera 3D**.
 
 Para reproduzir o E2E a partir da raiz com o ambiente Python de testes ativo, use o comando abaixo. Com um Chromium próprio, defina `LACUNA_BROWSER_EXE` com o caminho do executável e, se necessário, `LACUNA_BROWSER_ARGS` com seus argumentos.
 

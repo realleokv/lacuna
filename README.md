@@ -63,6 +63,20 @@ Para a jornada real no navegador, instale os extras e o Chromium do Playwright:
 
 O script inicializa e encerra seu próprio servidor de teste. `--browser firefox` e `--browser webkit` selecionam outros motores instalados. `--audit --axe CAMINHO/axe.min.js` verifica regras de acessibilidade em dois temas e reflow a 320 pixels CSS. O JavaScript de auditoria é opcional e executado apenas nos testes.
 
+## Testar bateria com câmera
+
+Em **Explorar → Música e instrumentos → Ritmo e pulsação → Ver trilha → Encontrar o pulso**, procure **Bateria experimental**. O E2E em Chromium com vídeo sintético já verificou golpes, repouso e encerramento da câmera. A validação em celular físico está pendente.
+
+1. Em retrato, toque em **Abrir câmera 3D**, permita o vídeo e marque **Movimento experimental**. Enquadre sua mão acima do bumbo e use **Altura das zonas** para colocar a faixa ao alcance de um movimento curto.
+2. Desça até a faixa, pare e levante a mão para repetir. Confira se cada descida aciona uma batida do instrumento escolhido e se ficar parado mantém a bateria em silêncio.
+3. Gire para paisagem e repita no chimbal. Troque de aba e volte. Confira se o vídeo fechou, se os pads respondem ao toque e se a câmera só volta ao tocar em **Abrir câmera 3D**.
+
+Para reproduzir o E2E a partir da raiz com o ambiente Python de testes ativo, use o comando abaixo. Com um Chromium próprio, defina `LACUNA_BROWSER_EXE` com o caminho do executável e, se necessário, `LACUNA_BROWSER_ARGS` com seus argumentos.
+
+```sh
+python tests/e2e/journey.py --browser chromium --pulse --width 320
+```
+
 ## Documentação da entrega
 
 | Documento | O que consultar |

@@ -46,25 +46,33 @@ export function bindDrums(main) {
     pad.closest('fieldset').querySelector(`[data-pad="${key}"]`).click();
   });
   main.addEventListener('click', async (event) => {
-    const control = event.target.closest('[data-pad], [data-drum-mode], [data-drum-retry]');
+    const control = event.target.closest('[data-pad], [data-drum-mode], [data-drum-retry], [data-drum-rest-pattern], [data-drum-rest]');
     if (!control) return;
     const kit = control.closest('fieldset');
     const guide = kit.querySelector('#drum-guide');
     const mode = kit.querySelector('[data-drum-mode]');
     const status = kit.querySelector('[role=status]');
     const steps = guide.querySelectorAll('li');
+    const restPattern = kit.querySelector('[data-drum-rest-pattern]');
+    const rest = guide.querySelector('[data-drum-rest]');
     function setStep(index) {
       guide.dataset.step = String(index);
       const next = guide.hidden ? null : steps[index]?.textContent;
+      rest.hidden = next !== 'Pausa';
       for (const pad of kit.querySelectorAll('[data-pad]')) {
         const name = pad.dataset.pad === 'a' ? 'Bumbo' : 'Chimbal';
         pad.toggleAttribute('data-next', name === next);
       }
     }
     const prompt = index => `Tempo ${index + 1} de ${steps.length}: ${steps[index].textContent}.`;
-    if (!control.hasAttribute('data-pad')) {
-      if (control === mode) {
+    if (!control.hasAttribute('data-pad') && control !== rest) {
+      if (control === mode || control === restPattern) {
+        const withRest = control === restPattern;
+        const pattern = withRest ? ['Bumbo', 'Pausa', 'Chimbal', 'Bumbo'] : ['Bumbo', 'Chimbal', 'Bumbo', 'Chimbal'];
+        steps.forEach((step, index) => step.textContent = pattern[index]);
+        guide.querySelector('[data-rest-help]').hidden = !withRest;
         guide.hidden = !guide.hidden;
+        restPattern.hidden = !guide.hidden;
         mode.setAttribute('aria-expanded', String(!guide.hidden));
         mode.textContent = guide.hidden ? 'Praticar padrão' : 'Voltar ao toque livre';
       }
@@ -82,7 +90,7 @@ export function bindDrums(main) {
           {duration:210, easing:'ease-out', pseudoElement:'::before'});
       }
     }
-    const name = control.dataset.pad === 'a' ? 'Bumbo' : 'Chimbal';
+    const name = control === rest ? 'Pausa' : control.dataset.pad === 'a' ? 'Bumbo' : 'Chimbal';
     if (guide.hidden) {
       status.textContent = name;
     } else {
@@ -93,11 +101,12 @@ export function bindDrums(main) {
       } else {
         setStep(index + 1);
         status.textContent = index + 1 === steps.length
-          ? 'Padrão concluído! Você alternou os quatro tempos.'
+          ? 'Padrão concluído! Você completou os quatro tempos.'
           : prompt(index + 1);
+        if (control === rest) kit.querySelector('[data-next]')?.focus();
       }
     }
-    if (!kit.querySelector('input').checked) return;
+    if (control === rest || !kit.querySelector('input').checked) return;
     try { await play(control.dataset.pad); }
     catch { status.textContent += ' · Áudio indisponível.'; }
   });

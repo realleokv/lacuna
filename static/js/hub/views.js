@@ -190,8 +190,11 @@ function pulseDrill(muted) {
   <fieldset class="mini-task"><legend>Bateria experimental</legend>
     <p>Toque nos pads ou, com um deles em foco, use A para bumbo e S para chimbal.</p>
     <button type="button" class="hub-btn" data-drum-mode aria-expanded="false" aria-controls="drum-guide">Praticar padrão</button>
+    <button type="button" class="hub-btn" data-drum-rest-pattern aria-controls="drum-guide">Praticar padrão com pausa</button>
     <div id="drum-guide" hidden>
+      <p data-rest-help hidden>A pausa ocupa um tempo em silêncio. No segundo tempo, escolha “Confirmar pausa” quando quiser continuar.</p>
       <ol class="pulse-model">${['Bumbo', 'Chimbal', 'Bumbo', 'Chimbal'].map(name => `<li>${name}</li>`).join('')}</ol>
+      <button type="button" class="hub-btn" data-drum-rest hidden>Confirmar pausa</button>
       <button type="button" class="hub-btn" data-drum-retry>Nova tentativa</button>
     </div>
     <label><input type="checkbox" ${muted ? '' : 'checked'}> Som da bateria</label>

@@ -1064,3 +1064,10 @@ body[data-observatory='true'] .hub-feature > div:first-child {
   margin: 0;
 }
 .camera-on [data-pad] span { position: relative; }
+
+.camera-on [data-next] span::before {
+  content: 'Próximo';
+  display: block;
+  color: #ffdf91;
+  font-size: 0.85em;
+}

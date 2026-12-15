@@ -302,6 +302,26 @@ def camera_scene(page, kit):
         assert page.evaluate("strikes") == hits
     kit.get_by_role("button", name="Redefinir altura").tap()
     expect(height).to_have_value("22")
+    def stroke(x):
+        for y in (10, 24, 40, 60, 80, 98):
+            page.evaluate("args => frameAt(...args)", [x, y, "red"])
+            page.wait_for_timeout(100)
+        page.wait_for_timeout(600)
+
+    kit.get_by_role("button", name="Praticar padrão").tap()
+    cue = scene.locator("[data-next]")
+    expect(cue).to_have_attribute("data-pad", "a")
+    assert "Próximo" in cue.locator("span").evaluate("el=>getComputedStyle(el,'::before').content")
+    stroke(32)
+    expect(kit.get_by_role("status")).to_have_text("Você tocou Chimbal. Tempo 1 de 4: Bumbo.")
+    expect(cue).to_have_attribute("data-pad", "a")
+    kit.get_by_role("button", name="Nova tentativa").press("Enter")
+    for x, key in [(130,"a"), (32,"s"), (130,"a"), (32,"s")]:
+        expect(cue).to_have_attribute("data-pad", key)
+        stroke(x)
+    expect(kit.get_by_role("status")).to_contain_text("Padrão concluído!")
+    expect(cue).to_have_count(0)
+    kit.get_by_role("button", name="Voltar ao toque livre").tap()
     height.press("Home")
     expect(height).to_have_value("15")
     page.set_viewport_size({"width": 320, "height": 640})

@@ -53,6 +53,14 @@ export function bindDrums(main) {
     const mode = kit.querySelector('[data-drum-mode]');
     const status = kit.querySelector('[role=status]');
     const steps = guide.querySelectorAll('li');
+    function setStep(index) {
+      guide.dataset.step = String(index);
+      const next = guide.hidden ? null : steps[index]?.textContent;
+      for (const pad of kit.querySelectorAll('[data-pad]')) {
+        const name = pad.dataset.pad === 'a' ? 'Bumbo' : 'Chimbal';
+        pad.toggleAttribute('data-next', name === next);
+      }
+    }
     const prompt = index => `Tempo ${index + 1} de ${steps.length}: ${steps[index].textContent}.`;
     if (!control.hasAttribute('data-pad')) {
       if (control === mode) {
@@ -60,7 +68,7 @@ export function bindDrums(main) {
         mode.setAttribute('aria-expanded', String(!guide.hidden));
         mode.textContent = guide.hidden ? 'Praticar padrão' : 'Voltar ao toque livre';
       }
-      guide.dataset.step = '0';
+      setStep(0);
       status.textContent = guide.hidden ? 'Toque livre.' : prompt(0);
       kit.querySelector('[data-pad]').focus();
       return;
@@ -83,7 +91,7 @@ export function bindDrums(main) {
       if (name !== steps[index].textContent) {
         status.textContent = `Você tocou ${name}. ${prompt(index)}`;
       } else {
-        guide.dataset.step = String(index + 1);
+        setStep(index + 1);
         status.textContent = index + 1 === steps.length
           ? 'Padrão concluído! Você alternou os quatro tempos.'
           : prompt(index + 1);

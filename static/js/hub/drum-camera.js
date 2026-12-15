@@ -77,6 +77,9 @@ export function bindCamera(main) {
     button.setAttribute('aria-expanded', 'false');
   }
   window.addEventListener('pagehide', close);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) close();
+  });
   new MutationObserver(() => {
     if (session && !session.button.isConnected) close();
   }).observe(main, {childList:true, subtree:true});

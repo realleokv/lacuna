@@ -339,6 +339,39 @@ def camera_scene(page, kit):
     assert page.evaluate("fixtureStream.getTracks().every(t=>t.readyState==='ended')") is True
     page.go_back()
     expect(await_open).to_be_visible()
+    page.evaluate("""() => {
+      const open = navigator.mediaDevices.getUserMedia;
+      navigator.mediaDevices.getUserMedia = async constraints => {
+        navigator.mediaDevices.getUserMedia = open;
+        const stream = await open(constraints);
+        return new Promise(resolve => window.grantCamera = () => resolve(stream));
+      };
+    }""")
+    await_open.tap()
+    page.get_by_role("link", name="Experimentar no laboratório").click()
+    expect(kit).to_have_count(0)
+    page.evaluate("grantCamera()")
+    assert page.evaluate("fixtureStream.getTracks().every(track => track.readyState === 'ended')")
+    page.go_back()
+    expect(await_open).to_be_visible()
+    await_open.tap()
+    expect(video).to_be_visible()
+    kit.get_by_label("Movimento experimental").check()
+    calls = page.evaluate("cameraCalls")
+    voices = page.evaluate("voices.length")
+    kit.evaluate("el => el.addEventListener('click', e => {if(e.target.closest('[data-pad]')) strikes.push('hit')})")
+    hits = page.evaluate("strikes.length")
+    page.evaluate("""() => {
+      Object.defineProperty(document, 'hidden', {configurable:true, value:true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    assert page.evaluate("fixtureStream.getTracks().every(track => track.readyState === 'ended')"), "camera live while hidden"
+    for y in (10,24,40,60,80,98):
+        page.evaluate("y => frameAt(130,y)", y)
+        page.wait_for_timeout(100)
+    page.evaluate("() => {delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))}")
+    expect(await_open).to_be_visible()
+    assert page.evaluate("[cameraCalls, voices.length, strikes.length]") == [calls, voices, hits]
 
 
 def pulse_drill(page):

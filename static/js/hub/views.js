@@ -240,10 +240,11 @@ function activity(run, h, idx) {
     ) +
       `<progress value="${run.index}" max="${run.ids.length}" aria-label="Questões concluídas"></progress>
   <div class="hub-card"><p class="kicker">${e(l.title)} · dificuldade ${q.difficulty}/3</p>
+  ${a.hints.map((v, i) => `<p id="hint-${i + 1}" tabindex="-1" class="hint-line"><b>Pista ${i + 1}.</b> ${e(v)}</p>`).join('')}
+  ${!a.correct && a.hints.length < 2 ? action('hint', '', `Pedir pista ${a.hints.length + 1} de 2`) : ''}
   ${!a.correct ? `<form id="hub-answer">${inputFor(q, a)}<button class="hub-btn primary" type="submit">Conferir resposta</button></form>` : ''}
   ${a.feedback ? `<div tabindex="-1" class="hub-feedback" role="status"><strong>${a.correct ? 'Acertou!' : 'Vamos tentar por outro caminho.'}</strong><p>${e(a.feedback)}</p>${!a.correct ? link('licao', l.id, 'Rever o exemplo') : ''}</div>` : ''}
-  ${a.hints.map((v, i) => `<p class="hint-line"><b>Pista ${i + 1}.</b> ${e(v)}</p>`).join('')}
-  <div class="hub-actions">${!a.correct && a.hints.length < 2 ? action('hint', '', 'Pedir pista') : ''}${a.correct || (run.mode === 'diagnostic' && a.tries) ? action('advance', '', run.index + 1 === run.ids.length ? 'Concluir' : 'Próxima questão', 'primary') : ''}</div>
+  <div class="hub-actions">${a.correct || (run.mode === 'diagnostic' && a.tries) ? action('advance', '', run.index + 1 === run.ids.length ? 'Concluir' : 'Próxima questão', 'primary') : ''}</div>
   <p id="hub-error" role="alert"></p></div><p>${link('painel', '', 'Pausar e voltar ao painel')}</p>`,
   );
 }

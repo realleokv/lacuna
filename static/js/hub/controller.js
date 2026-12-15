@@ -144,8 +144,7 @@ export function createHub({ state, save, render, go, main, notify, session }) {
         lesson: item.concept_id,
         question: item.id,
       });
-      rerender('[data-hub="hint"]');
-      notify(result.text);
+      rerender(`#hint-${level}`);
     });
   }
   function reorder(from, to) {

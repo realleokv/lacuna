@@ -225,6 +225,28 @@ body {
   background: var(--wash);
   margin: 1rem 0;
 }
+[data-hub='hint'] + #hub-answer {
+  margin-top: 1rem;
+}
+.hint-line:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  [data-hub='hint'],
+  #hub-answer > .hub-btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-reduced-motion='true']) .hint-line:focus {
+    animation: hint-appear 160ms ease-out;
+  }
+  @keyframes hint-appear {
+    from { transform: translateY(3px); }
+    to { transform: translateY(0); }
+  }
+}
 .hub-feedback p {
   margin: 0.35rem 0;
 }

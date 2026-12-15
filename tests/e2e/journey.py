@@ -131,7 +131,7 @@ def audit(page, label):
 
 
 def ribbon_practice(browser, equivalent):
-    page = browser.new_page()
+    page = browser.new_page(viewport=dict(width=args.width, height=args.height), reduced_motion="reduce")
     nav(page, "explorar")
     page.get_by_role("link", name="Matemática").click()
     track = page.locator("article").filter(has_text="Operações e frações")
@@ -141,9 +141,24 @@ def ribbon_practice(browser, equivalent):
     question = BANK["mat-fracoes.1"]
     answer(page, question, "2/9")
     feedback = page.locator(".hub-feedback p").inner_text()
-    page.get_by_role("button", name="Pedir pista").click()
+    page.get_by_role("button", name="Pedir pista 1 de 2").press("Enter")
+    expect(page.locator("#hint-1")).to_be_focused()
     expect(page.locator(".hint-line")).to_have_text("Pista 1. " + question["hints"][0])
     assert feedback != question["hints"][0]
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("button", name="Pedir pista 2 de 2")).to_be_focused()
+    page.keyboard.press("Enter")
+    last_hint = page.locator("#hint-2")
+    expect(last_hint).to_have_text("Pista 2. " + question["hints"][1])
+    expect(last_hint).to_be_focused()
+    expect(last_hint).to_have_css("animation-name", "none")
+    page.keyboard.press("Tab")
+    field = page.locator("#hub-answer [name=answer]")
+    expect(field).to_be_focused()
+    audit(page, "pistas da prática")
+    page.reload()
+    expect(page.locator(".hint-line")).to_have_count(2)
+    expect(field).to_have_value("2/9")
     answer(page, question, equivalent)
     expect(page.locator(".hub-feedback strong")).to_have_text("Acertou!")
     page.get_by_role("button", name="Próxima questão").click()

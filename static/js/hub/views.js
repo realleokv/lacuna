@@ -180,7 +180,9 @@ function pulseDrill() {
   return `<fieldset class="mini-task" data-pattern="${pattern.join(',')}">
     <legend>Ritmo em quatro tempos</legend>
     <p>Conte de 1 a 4. No seu ritmo, marque uma batida ou uma pausa para cada tempo do modelo.</p>
-    <p><strong>Modelo</strong> · ${pattern.join(' · ')}</p>
+    <p><strong>Modelo</strong> · A pausa também ocupa um tempo.</p>
+    <ol class="pulse-model">${pattern.map((beat, index) => `<li style="--step:${index}">${beat}</li>`).join('')}</ol>
+    ${action('pulse-demo', '', 'Ver demonstração')}
     <div class="hub-actions">${action('pulse', 'Batida', 'Batida')}${action('pulse', 'Pausa', 'Pausa')}</div>
     <p role="status">Sua vez. Marque o primeiro tempo.</p>
     ${action('pulse', 'reset', 'Tentar de novo')}

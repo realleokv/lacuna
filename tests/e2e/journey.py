@@ -199,6 +199,27 @@ def pulse_drill(page):
     beat = drill.get_by_role("button", name="Batida")
     rest = drill.get_by_role("button", name="Pausa")
     retry = drill.get_by_role("button", name="Tentar de novo")
+    demo = drill.get_by_role("button", name="Ver demonstração", include_hidden=True)
+    model = drill.locator(".pulse-model")
+    expect(demo).to_be_hidden()
+    expect(model.locator("li")).to_have_text(["Batida", "Pausa", "Batida", "Batida"])
+    page.emulate_media(reduced_motion="no-preference")
+    model.evaluate("""el => {
+        window.played = [];
+        el.addEventListener('animationend', e => {
+            window.played.push([Array.from(el.children).indexOf(e.target), Math.round(e.elapsedTime * 1000)]);
+            el.dataset.finishedSteps = window.played.length;
+        });
+    }""")
+    demo.press("Enter")
+    expect(model).to_have_attribute("data-finished-steps", "4")
+    assert page.evaluate("window.played") == [[i, 600] for i in range(4)]
+    demo.tap()
+    retry.tap()
+    assert model.evaluate("el => el.getAnimations({subtree:true}).length") == 0
+    page.emulate_media(reduced_motion="reduce")
+    expect(demo).to_be_hidden()
+    expect(model).to_be_visible()
     for _ in range(4):
         beat.tap()
     expect(drill.get_by_role("status")).to_contain_text("No tempo 2, o modelo pede pausa.")

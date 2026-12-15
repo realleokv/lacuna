@@ -228,10 +228,18 @@ export function createHub({ state, save, render, go, main, notify, session }) {
       begin(act, value);
       return;
     }
+    if (act === 'pulse-demo') {
+      const model = b.closest('fieldset').querySelector('.pulse-model');
+      model.classList.remove('playing');
+      void model.offsetWidth;
+      model.classList.add('playing');
+      return;
+    }
     if (act === 'pulse') {
       const drill = b.closest('fieldset');
       const status = drill.querySelector('[role="status"]');
       const buttons = drill.querySelectorAll('[data-hub="pulse"]:not([data-value="reset"])');
+      drill.querySelector('.pulse-model').classList.remove('playing');
       if (value === 'reset') {
         delete drill.dataset.attempt;
         buttons.forEach((button) => { button.disabled = false; });

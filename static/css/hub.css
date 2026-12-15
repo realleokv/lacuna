@@ -935,3 +935,31 @@ body[data-observatory='true'] .hub-feature > div:first-child {
   margin: 0.4rem 0.75rem 0.6rem 0;
 }
 .hero{overflow:clip}
+
+.pulse-model {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style-position: inside;
+}
+.pulse-model li {
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--stroke);
+  border-radius: 8px;
+}
+[data-hub='pulse-demo'] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-reduced-motion='true']) [data-hub='pulse-demo'] {
+    display: inline-flex;
+  }
+  body:not([data-reduced-motion='true']) .pulse-model.playing li {
+    animation: pulse-step 600ms steps(1) calc(var(--step) * 600ms) 1;
+  }
+}
+@keyframes pulse-step {
+  from { border-color: var(--focus); background: var(--wash); box-shadow: inset 0 -3px var(--focus); }
+  to { border-color: var(--stroke); }
+}

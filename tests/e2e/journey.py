@@ -46,6 +46,7 @@ parser.add_argument(
     action="store_true",
     help="Valida reinício real do navegador, preservação do acervo, corrupção e recuperação HTTP.",
 )
+parser.add_argument("--pulse", action="store_true", help="Testa o treino de ritmo da microaula de Pulso.")
 parser.add_argument("--resume", action="store_true", help="Verifica a retomada de uma prática após concluir outra.")
 parser.add_argument("--port", type=int, default=5260)
 args = parser.parse_args()
@@ -184,6 +185,33 @@ def ribbon_practice(browser, equivalent):
         expect(page.get_by_role("link", name="Voltar à trilha")).to_be_visible()
         assert seen == {f"mat-fracoes.{i}" for i in (1, 2, 3, 7, 8, 9, 10, 11, 12)}
     page.close()
+
+
+def pulse_drill(page):
+    nav(page, "explorar")
+    page.get_by_role("link", name="Música e instrumentos").tap()
+    page.locator("article").filter(has_text="Ritmo e pulsação").get_by_role("link", name="Ver trilha").tap()
+    page.get_by_role("link", name="Encontrar o pulso").tap()
+    page.get_by_role("button", name="Um segundo").tap()
+    expect(page.locator("#mini-that")).to_contain_text("Isso!")
+    saved = page.evaluate("localStorage.getItem('lacuna:v1')")
+    drill = page.get_by_role("group", name="Ritmo em quatro tempos")
+    beat = drill.get_by_role("button", name="Batida")
+    rest = drill.get_by_role("button", name="Pausa")
+    retry = drill.get_by_role("button", name="Tentar de novo")
+    for _ in range(4):
+        beat.tap()
+    expect(drill.get_by_role("status")).to_contain_text("No tempo 2, o modelo pede pausa.")
+    expect(retry).to_be_focused()
+    retry.press("Enter")
+    expect(beat).to_be_focused()
+    for button in (beat, rest, beat, beat):
+        button.press("Space")
+    expect(drill.get_by_role("status")).to_contain_text("Acertou os quatro tempos!")
+    audit(page, "treino de pulso")
+    assert page.evaluate("localStorage.getItem('lacuna:v1')") == saved
+    page.get_by_role("button", name="Começar prática").click()
+    assert finish(page) == 7
 
 
 def resume_after_completion(page):
@@ -508,11 +536,13 @@ try:
             sys.exit(0)
         browser = getattr(p, args.browser).launch(**kw)
         page = browser.new_page(
-            viewport=dict(width=args.width, height=args.height), reduced_motion="reduce"
+            viewport=dict(width=args.width, height=args.height), reduced_motion="reduce", has_touch=args.pulse
         )
         page.set_default_timeout(7000)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        if args.resume:
+        if args.pulse:
+            pulse_drill(page)
+        elif args.resume:
             resume_after_completion(page)
         elif args.audit:
             screens(page)

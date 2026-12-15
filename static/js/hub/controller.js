@@ -228,6 +228,32 @@ export function createHub({ state, save, render, go, main, notify, session }) {
       begin(act, value);
       return;
     }
+    if (act === 'pulse') {
+      const drill = b.closest('fieldset');
+      const status = drill.querySelector('[role="status"]');
+      const buttons = drill.querySelectorAll('[data-hub="pulse"]:not([data-value="reset"])');
+      if (value === 'reset') {
+        delete drill.dataset.attempt;
+        buttons.forEach((button) => { button.disabled = false; });
+        status.textContent = 'Sua vez. Marque o primeiro tempo.';
+        buttons[0].focus();
+        return;
+      }
+      const attempt = drill.dataset.attempt ? drill.dataset.attempt.split(',') : [];
+      attempt.push(value);
+      drill.dataset.attempt = attempt.join(',');
+      const pattern = drill.dataset.pattern.split(',');
+      let message = `Sua sequência: ${attempt.join(' · ')}.`;
+      if (attempt.length === pattern.length) {
+        const wrong = attempt.findIndex((beat, i) => beat !== pattern[i]);
+        message += wrong < 0 ? ' Acertou os quatro tempos!' :
+          ` No tempo ${wrong + 1}, o modelo pede ${pattern[wrong].toLowerCase()}.`;
+        buttons.forEach((button) => { button.disabled = true; });
+        drill.querySelector('[data-value="reset"]').focus();
+      }
+      status.textContent = message;
+      return;
+    }
     if (act === 'mini') {
       const l = idx.lessons.find((l) => l.id === route()[1]);
       const status = main.querySelector('#mini-that');

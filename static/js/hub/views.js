@@ -175,6 +175,17 @@ function trackPage(t, h, idx) {
   <article class="hub-card"><h2>Verificação da trilha</h2><p>${done}/${t.lessons.length} aulas concluídas. ${finished(h, 'checkpoint_completed', t.id) ? 'Verificação concluída.' : 'Ao finalizar as aulas, resolva um novo desafio de aplicação.'}</p>${done === t.lessons.length ? action('checkpoint', t.id, 'Abrir desafio final', 'primary') : ''}</article>`,
   );
 }
+function pulseDrill() {
+  const pattern = ['Batida', 'Pausa', 'Batida', 'Batida'];
+  return `<fieldset class="mini-task" data-pattern="${pattern.join(',')}">
+    <legend>Ritmo em quatro tempos</legend>
+    <p>Conte de 1 a 4. No seu ritmo, marque uma batida ou uma pausa para cada tempo do modelo.</p>
+    <p><strong>Modelo</strong> · ${pattern.join(' · ')}</p>
+    <div class="hub-actions">${action('pulse', 'Batida', 'Batida')}${action('pulse', 'Pausa', 'Pausa')}</div>
+    <p role="status">Sua vez. Marque o primeiro tempo.</p>
+    ${action('pulse', 'reset', 'Tentar de novo')}
+  </fieldset>`;
+}
 function lessonPage(l, h, idx) {
   if (!l) return missing();
   const diagram = l.example.includes(' → ')
@@ -185,7 +196,8 @@ function lessonPage(l, h, idx) {
       head('Microaula', l.title, l.objective) +
       `
   <article class="hub-card lesson-reading"><h2>Observe</h2><p>${e(l.steps[0])}</p><figure class="example-flow"><figcaption>Exemplo guiado <span class="lumi-perch" data-lumi-anchor aria-hidden="true"></span></figcaption><div>${diagram.map((term) => `<span>${e(term)}</span>`).join('<b aria-hidden="true">→</b>')}</div></figure>
-  <p>${e(l.steps[1])}</p><fieldset class="mini-task"><legend>${e(l.mini.prompt)}</legend><div class="hub-actions">${l.mini.options.map((v) => action('mini', v, v)).join('')}</div><p id="mini-that" role="status"></p></fieldset></article><div class="hub-actions">${action('lesson', l.id, 'Começar prática', 'primary')}${['musica', 'cubo', 'fisica'].includes(l.area) ? link('laboratorio', l.id, 'Experimentar no laboratório') : ''}</div><p>Você pode usar pistas e retomar a prática depois.</p>`,
+  <p>${e(l.steps[1])}</p><fieldset class="mini-task"><legend>${e(l.mini.prompt)}</legend><div class="hub-actions">${l.mini.options.map((v) => action('mini', v, v)).join('')}</div><p id="mini-that" role="status"></p></fieldset>
+  ${l.id === 'mus-pulso' ? pulseDrill() : ''}</article><div class="hub-actions">${action('lesson', l.id, 'Começar prática', 'primary')}${['musica', 'cubo', 'fisica'].includes(l.area) ? link('laboratorio', l.id, 'Experimentar no laboratório') : ''}</div><p>Você pode usar pistas e retomar a prática depois.</p>`,
   );
 }
 function inputFor(q, a) {

@@ -1,6 +1,6 @@
 # Lacuna 0.8
 
-**Aprender começa por entender.** O Lacuna é um hub de autoestudo com o Lumi, trilhas abertas e progresso salvo no navegador. A versão 0.8 está em uma branch de revisão. O endereço público acompanha a branch `main`.
+**Aprender começa por entender.** O Lacuna é um hub de autoestudo com o Lumi, trilhas abertas e progresso salvo no navegador. A versão 0.8 está na branch `main`. O endereço público acompanha a branch `main`.
 
 ## Rodar no computador
 

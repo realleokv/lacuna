@@ -69,6 +69,12 @@ def test_key_and_alternative(qid):
     else:
         wrong = "resposta incompatível"
     assert not matches(q, wrong)
+    client = create_app({"TESTING": True}).test_client()
+    result = client.post("/api/hub/check", json={"id": qid, "answer": wrong})
+    hint = client.post("/api/hub/hint", json={"id": qid, "level": 1})
+    assert result.json["correct"] is False
+    assert hint.json["text"] == q["hints"][0]
+    assert result.json["text"] != hint.json["text"]
 
 
 def test_http_contract():

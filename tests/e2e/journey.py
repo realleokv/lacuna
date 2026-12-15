@@ -130,6 +130,29 @@ def audit(page, label):
         assert not found, (label, found)
 
 
+def ribbon_practice(browser, equivalent):
+    page = browser.new_page()
+    nav(page, "explorar")
+    page.get_by_role("link", name="Matemática").click()
+    track = page.locator("article").filter(has_text="Operações e frações")
+    track.get_by_role("link", name="Ver trilha").click()
+    page.get_by_role("link", name="Partes de um inteiro").click()
+    page.get_by_role("button", name="Começar prática").click()
+    question = BANK["mat-fracoes.1"]
+    answer(page, question, "2/9")
+    feedback = page.locator(".hub-feedback p").inner_text()
+    page.get_by_role("button", name="Pedir pista").click()
+    expect(page.locator(".hint-line")).to_have_text("Pista 1. " + question["hints"][0])
+    assert feedback != question["hints"][0]
+    answer(page, question, equivalent)
+    expect(page.locator(".hub-feedback strong")).to_have_text("Acertou!")
+    page.get_by_role("button", name="Próxima questão").click()
+    expect(page.get_by_text(BANK["mat-fracoes.2"]["prompt"], exact=True)).to_be_visible()
+    page.reload()
+    expect(page.get_by_text(BANK["mat-fracoes.2"]["prompt"], exact=True)).to_be_visible()
+    page.close()
+
+
 def journey(page):
     page.add_init_script("""
       window.mediaRequests=0;
@@ -433,6 +456,8 @@ try:
         elif args.sweep:
             sweep(page)
         else:
+            for equivalent in ("3/6", "1/2"):
+                ribbon_practice(browser, equivalent)
             journey(page)
         assert not errors, errors
         browser.close()

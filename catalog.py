@@ -75,4 +75,5 @@ def matches(q, answer):
 def check():
     q, data = question_payload()
     correct = matches(q, data.get("answer"))
-    return jsonify(correct=correct, text=q["feedback"] if correct else q["hints"][0])
+    text = q["feedback"] if correct else "Revise sua resposta e tente novamente."
+    return jsonify(correct=correct, text=text)

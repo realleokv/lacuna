@@ -114,7 +114,7 @@ export function bindCamera(main) {
   let session;
   function close() {
     if (!session) return;
-    const {stream, button, video, options, stopMotion} = session;
+    const {stream, button, video, options, calibration, stopMotion} = session;
     session = null;
     stopMotion?.();
     stream?.getTracks().forEach(track => track.stop());
@@ -125,10 +125,12 @@ export function bindCamera(main) {
     options.querySelector('[data-stage-size]').textContent = 'Ampliar palco';
     options.querySelector('[data-light-warning]').textContent = '';
     options.hidden = true;
+    calibration.hidden = true;
+    calibration.open = false;
     options.querySelector('details').open = true;
     options.querySelector('[data-first-stroke]').textContent = '';
     options.querySelector('[data-gesture]').checked = false;
-    const swap = options.querySelector('[data-swap-pads]');
+    const swap = calibration.querySelector('[data-swap-pads]');
     if (swap.checked) {
       const stage = video.parentElement;
       stage.append(stage.querySelector('[data-pad=s]'));
@@ -145,10 +147,10 @@ export function bindCamera(main) {
     if (session && !session.button.isConnected) close();
   }).observe(main, {childList:true, subtree:true});
   function align() {
-    const {video, options} = session;
+    const {video, options, calibration} = session;
     const stage = video.parentElement;
-    const liftRows = Number(options.querySelector('[data-gesture-range]').value);
-    const row = Number(options.querySelector('[data-zone-row]').value);
+    const liftRows = Number(calibration.querySelector('[data-gesture-range]').value);
+    const row = Number(calibration.querySelector('[data-zone-row]').value);
     stage.style.setProperty('--strike-height', (100 * row / rows) + '%');
     stage.style.setProperty('--strike-band', (200 * halfBand / rows) + '%');
     stage.querySelectorAll('[data-rearm]').forEach(cue => cue.hidden = true);
@@ -175,7 +177,7 @@ export function bindCamera(main) {
       return;
     }
     if (session && event.target.closest('[data-zone-reset]')) {
-      session.options.querySelector('[data-zone-row]').selectedIndex = 1;
+      session.calibration.querySelector('[data-zone-row]').selectedIndex = 1;
       align();
       return;
     }
@@ -184,7 +186,7 @@ export function bindCamera(main) {
     if (session) { close(); return; }
     const kit = button.closest('fieldset');
     const video = kit.querySelector('video');
-    const current = {button, video, options:kit.querySelector('.camera-options')};
+    const current = {button, video, options:kit.querySelector('.camera-options'), calibration:kit.querySelector('.camera-calibration')};
     session = current;
     button.textContent = 'Cancelar abertura';
     try {
@@ -199,10 +201,11 @@ export function bindCamera(main) {
       if (session !== current) return;
       video.hidden = false;
       video.parentElement.classList.add('camera-on');
-      current.options.querySelector('[data-gesture-range]').selectedIndex = 0;
-      current.options.querySelector('[data-zone-row]').selectedIndex = 1;
+      current.calibration.querySelector('[data-gesture-range]').selectedIndex = 0;
+      current.calibration.querySelector('[data-zone-row]').selectedIndex = 1;
       align();
       current.options.hidden = false;
+      current.calibration.hidden = false;
       button.textContent = 'Fechar câmera';
       button.setAttribute('aria-expanded', 'true');
     } catch {

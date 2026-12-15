@@ -1048,7 +1048,7 @@ body[data-observatory='true'] .hub-feature > div:first-child {
   transform: rotateZ(-6deg); transform-origin: top;
   background: linear-gradient(90deg,#4a4547,#e1ded4 40%,#767779 66%,#383940);
 }
-.camera-options select { min-height: 44px; }
+.camera-calibration select { min-height: 44px; }
 .camera-on [data-pad]::before {
   content: '';
   position: absolute;

@@ -200,14 +200,6 @@ function pulseDrill(muted) {
     <label><input type="checkbox" ${muted ? '' : 'checked'}> Som da bateria</label>
     <button type="button" class="hub-btn" data-camera aria-expanded="false">Abrir câmera 3D</button>
     <div class="camera-options" hidden><label><input type="checkbox" data-gesture> Movimento experimental</label>
-    <label>Altura das zonas <select data-zone-row>
-      <option value="15">Alta</option><option value="22" selected>Central</option><option value="29">Baixa</option>
-    </select></label>
-    <label>Sensibilidade do gesto <select data-gesture-range>
-      <option value="8" selected>Normal</option><option value="6">Sensível (gesto mais curto)</option>
-    </select></label>
-    <label><input type="checkbox" data-swap-pads> Trocar lados</label>
-    <button type="button" class="hub-btn" data-zone-reset>Redefinir altura</button>
     <details open><summary>Como tocar com a câmera</summary>
     <p>Enquadre o tronco e as mãos. Ative Movimento experimental e escolha a altura da faixa. Levante a mão acima da faixa e desça até o instrumento. Faça uma pausa antes de repetir.</p></details>
     <span data-light-warning aria-live="polite"></span>
@@ -216,6 +208,16 @@ function pulseDrill(muted) {
     <div class="hub-actions drum-stage" id="drum-stage"><video muted playsinline hidden></video><button type="button" class="hub-btn" data-pad="a" aria-keyshortcuts="A"><i aria-hidden="true"></i><span>Bumbo · A<small data-rearm hidden></small></span></button>
     <button type="button" class="hub-btn" data-pad="s" aria-keyshortcuts="S"><i aria-hidden="true"></i><span>Chimbal · S<small data-rearm hidden></small></span></button></div>
     <p role="status"></p>
+    <details class="camera-calibration" hidden><summary>Ajustar câmera</summary>
+    <label>Altura das zonas <select data-zone-row>
+      <option value="15">Alta</option><option value="22" selected>Central</option><option value="29">Baixa</option>
+    </select></label>
+    <label>Sensibilidade do gesto <select data-gesture-range>
+      <option value="8" selected>Normal</option><option value="6">Sensível (gesto mais curto)</option>
+    </select></label>
+    <label><input type="checkbox" data-swap-pads> Trocar lados</label>
+    <button type="button" class="hub-btn" data-zone-reset>Redefinir altura</button>
+    </details>
   </fieldset>`;
 }
 function lessonPage(l, h, idx) {

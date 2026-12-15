@@ -298,6 +298,31 @@ def camera_scene(page, kit):
     page.evaluate("strikes.length = 0")
     page.wait_for_timeout(600)
     assert page.evaluate("strikes") == []
+    settings = kit.locator("summary").filter(has_text="Ajustar câmera")
+    settings.focus()
+    stage_position = scene.evaluate("el => el.getBoundingClientRect().top + scrollY")
+    calls_before_settings = page.evaluate("cameraCalls")
+    settings.press("Enter")
+    expect(settings).to_be_focused()
+    settings.press("Tab")
+    expect(kit.get_by_label("Altura das zonas")).to_be_focused()
+    page.keyboard.press("End")
+    expect(kit.get_by_label("Altura das zonas")).to_have_value("29")
+    kit.get_by_role("button", name="Redefinir altura").press("Enter")
+    audit(page, "ajustes abertos")
+    assert scene.evaluate("el => el.getBoundingClientRect().top + scrollY") == stage_position
+    settings.press("Enter")
+    expect(settings).to_be_focused()
+    expect(kit.get_by_label("Altura das zonas")).to_be_hidden()
+    assert scene.evaluate("el => el.getBoundingClientRect().top + scrollY") == stage_position
+    assert page.evaluate("cameraCalls") == calls_before_settings
+    page.wait_for_timeout(250)
+    for y in (10, 24, 40, 60, 80, 98):
+        page.evaluate("y => frameAt(130,y,'white','#888')", y)
+        page.wait_for_timeout(100)
+    assert page.evaluate("strikes") == ["a"]
+    page.evaluate("strikes.length = 0")
+    settings.press("Enter")
     sensitivity = kit.get_by_label("Sensibilidade do gesto")
     expect(sensitivity).to_have_value("8")
     for setting, expected_hits in [("8", []), ("6", ["a"]), ("8", [])]:
@@ -401,7 +426,7 @@ def camera_scene(page, kit):
                 swap.press("Space")
                 expect(swap).to_be_focused()
             assert (kick.bounding_box()["x"] > hat.bounding_box()["x"]) == swapped
-            assert swap.bounding_box()["y"] + swap.bounding_box()["height"] <= summary.bounding_box()["y"]
+            assert scene.bounding_box()["y"] + scene.bounding_box()["height"] <= swap.bounding_box()["y"]
             for x, label in [(130, "Chimbal" if swapped else "Bumbo"),
                              (32, "Bumbo" if swapped else "Chimbal")]:
                 before = page.evaluate("strikes.length")

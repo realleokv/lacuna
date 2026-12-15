@@ -275,6 +275,9 @@ def camera_scene(page, kit):
         for y in (10,24,40,60,80,98):
             page.evaluate("args => frameAt(...args)", [x,y,color])
             page.wait_for_timeout(100)
+            if y == 24:
+                expect(kit.locator(f"[data-pad={pad}] [data-rearm]")).to_have_text("Desça para tocar")
+        expect(kit.locator(f"[data-pad={pad}] [data-rearm]")).to_have_text("Levante a mão")
         # Hold the last frame beyond the rearm interval: no extra hit.
         page.wait_for_timeout(650)
         expected.append(pad)

@@ -202,8 +202,8 @@ function pulseDrill(muted) {
     </select></label>
     <button type="button" class="hub-btn" data-zone-reset>Redefinir altura</button>
     <p>Ajuste a faixa à altura da sua mão, comece acima dela e desça até o instrumento, parando antes de repetir.</p></div>
-    <div class="hub-actions drum-stage"><video muted playsinline hidden></video><button type="button" class="hub-btn" data-pad="a" aria-keyshortcuts="A"><i aria-hidden="true"></i><span>Bumbo · A</span></button>
-    <button type="button" class="hub-btn" data-pad="s" aria-keyshortcuts="S"><i aria-hidden="true"></i><span>Chimbal · S</span></button></div>
+    <div class="hub-actions drum-stage"><video muted playsinline hidden></video><button type="button" class="hub-btn" data-pad="a" aria-keyshortcuts="A"><i aria-hidden="true"></i><span>Bumbo · A<small data-rearm hidden></small></span></button>
+    <button type="button" class="hub-btn" data-pad="s" aria-keyshortcuts="S"><i aria-hidden="true"></i><span>Chimbal · S<small data-rearm hidden></small></span></button></div>
     <p role="status"></p>
   </fieldset>`;
 }

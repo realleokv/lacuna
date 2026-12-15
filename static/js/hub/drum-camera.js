@@ -9,6 +9,16 @@ function watchMotion(video, stage, targetRow) {
   canvas.height = rows;
   const ctx = canvas.getContext('2d', {willReadFrequently: true});
   const zones = [0, 1].map(() => ({top: -Infinity, last: -Infinity, locked: false}));
+  const cues = Array.from(stage.querySelectorAll('[data-rearm]'));
+  if (video.classList.contains('mirrored')) cues.reverse();
+  function updateCue(zone, side, now) {
+    const text = !zone.locked && now - zone.top < 550 ? 'Desça para tocar' : 'Levante a mão';
+    if (cues[side].textContent !== text) cues[side].textContent = text;
+  }
+  zones.forEach((zone, side) => {
+    updateCue(zone, side, performance.now());
+    cues[side].hidden = false;
+  });
   let previous;
   return setInterval(() => {
     if (video.readyState < 2) return;
@@ -44,6 +54,7 @@ function watchMotion(video, stage, targetRow) {
         stage.querySelector(left ? '[data-pad=a]' : '[data-pad=s]').click();
       }
     });
+    zones.forEach((zone, side) => updateCue(zone, side, now));
     previous = frame;
   }, 65);
 }
@@ -57,6 +68,7 @@ export function bindCamera(main) {
     clearInterval(timer);
     stream?.getTracks().forEach(track => track.stop());
     video.srcObject = null;
+    video.parentElement.querySelectorAll('[data-rearm]').forEach(cue => cue.hidden = true);
     video.hidden = true;
     video.parentElement.classList.remove('camera-on');
     options.hidden = true;
@@ -74,6 +86,7 @@ export function bindCamera(main) {
     const row = Number(options.querySelector('[data-zone-row]').value);
     stage.style.setProperty('--strike-height', (100 * row / rows) + '%');
     stage.style.setProperty('--strike-band', (200 * halfBand / rows) + '%');
+    stage.querySelectorAll('[data-rearm]').forEach(cue => cue.hidden = true);
     clearInterval(session.timer);
     if (options.querySelector('[data-gesture]').checked)
       session.timer = watchMotion(video, stage, row);

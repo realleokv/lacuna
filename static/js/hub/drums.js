@@ -1,3 +1,4 @@
+import { bindCamera } from './drum-camera.js';
 let context;
 
 async function play(key) {
@@ -34,6 +35,7 @@ async function play(key) {
 }
 
 export function bindDrums(main) {
+  bindCamera(main);
   main.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
     const pad = event.target.closest('button[data-pad]');
@@ -62,6 +64,9 @@ export function bindDrums(main) {
       status.textContent = guide.hidden ? 'Toque livre.' : prompt(0);
       kit.querySelector('[data-pad]').focus();
       return;
+    }
+    if (control.closest('.camera-on') && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.body.dataset.reducedMotion !== 'true') {
+      control.querySelector('i').animate([{filter:'brightness(1.6)'}, {filter:'brightness(1)'}], 150);
     }
     const name = control.dataset.pad === 'a' ? 'Bumbo' : 'Chimbal';
     if (guide.hidden) {

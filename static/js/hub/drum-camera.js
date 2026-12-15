@@ -1,0 +1,99 @@
+// Compare small local frames. A stroke needs an upper entry, a lower exit,
+// and a quiet interval before the same zone can trigger again.
+function watchMotion(video, stage) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 48;
+  canvas.height = 36;
+  const ctx = canvas.getContext('2d', {willReadFrequently: true});
+  const zones = [0, 1].map(() => ({top: -Infinity, last: -Infinity, locked: false}));
+  let previous;
+  return setInterval(() => {
+    if (video.readyState < 2) return;
+    // Match the stage's 4:3 cover crop and the preview's orientation.
+    const w = Math.min(video.videoWidth, video.videoHeight * 4 / 3);
+    const h = w * 3 / 4;
+    ctx.drawImage(video, (video.videoWidth-w)/2, (video.videoHeight-h)/2, w,h, 0,0,48,36);
+    const frame = ctx.getImageData(0,0,48,36).data;
+    const now = performance.now();
+    if (previous) zones.forEach((zone, side) => {
+      let count = 0, sum = 0;
+      for (let y=2; y<34; y++) for (let x=side*24+2; x<side*24+22; x++) {
+        const i = 4*(48*y+x);
+        if (Math.abs(frame[i+1]-previous[i+1]) > 30) { count++; sum += y; }
+      }
+      if (count < 7) {
+        if (now-zone.last > 450) zone.locked = false;
+        return;
+      }
+      zone.last = now;
+      if (count > 210) { zone.locked = true; zone.top = -Infinity; }
+      if (zone.locked) return;
+      const center = sum/count;
+      if (center < 13) zone.top = now;
+      if (center > 20 && now-zone.top < 550) {
+        zone.locked = true;
+        zone.top = -Infinity;
+        const left = video.classList.contains('mirrored') ? side === 1 : side === 0;
+        stage.querySelector(left ? '[data-pad=a]' : '[data-pad=s]').click();
+      }
+    });
+    previous = frame;
+  }, 65);
+}
+
+export function bindCamera(main) {
+  let session;
+  function close() {
+    if (!session) return;
+    const {stream, button, video, options, timer} = session;
+    session = null;
+    clearInterval(timer);
+    stream?.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+    video.hidden = true;
+    video.parentElement.classList.remove('camera-on');
+    options.hidden = true;
+    options.querySelector('input').checked = false;
+    button.textContent = 'Abrir câmera 3D';
+    button.setAttribute('aria-expanded', 'false');
+  }
+  window.addEventListener('pagehide', close);
+  new MutationObserver(() => {
+    if (session && !session.button.isConnected) close();
+  }).observe(main, {childList:true, subtree:true});
+  main.addEventListener('change', event => {
+    if (!session || !event.target.matches('[data-gesture]')) return;
+    clearInterval(session.timer);
+    if (event.target.checked) session.timer = watchMotion(session.video, session.video.parentElement);
+  });
+  main.addEventListener('click', async event => {
+    const button = event.target.closest('[data-camera]');
+    if (!button) return;
+    if (session) { close(); return; }
+    const kit = button.closest('fieldset');
+    const video = kit.querySelector('video');
+    const current = {button, video, options:kit.querySelector('.camera-options')};
+    session = current;
+    button.textContent = 'Cancelar abertura';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'user'}}});
+      if (session !== current) { stream.getTracks().forEach(track => track.stop()); return; }
+      current.stream = stream;
+      const track = stream.getVideoTracks()[0];
+      track.addEventListener('ended', () => { if (session === current) close(); }, {once:true});
+      video.classList.toggle('mirrored', track.getSettings().facingMode !== 'environment');
+      video.srcObject = stream;
+      await video.play();
+      if (session !== current) return;
+      video.hidden = false;
+      video.parentElement.classList.add('camera-on');
+      current.options.hidden = false;
+      button.textContent = 'Fechar câmera';
+      button.setAttribute('aria-expanded', 'true');
+    } catch {
+      if (session !== current) return;
+      close();
+      kit.querySelector('[role=status]').textContent = 'Câmera indisponível. Os pads continuam disponíveis.';
+    }
+  });
+}

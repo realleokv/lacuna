@@ -187,6 +187,68 @@ def ribbon_practice(browser, equivalent):
     page.close()
 
 
+def camera_scene(page, kit):
+    button = kit.locator("[data-camera]")
+    video = kit.locator("video")
+    # A canvas-backed video track exercises the real preview and motion sampler.
+    page.evaluate("""() => {
+      window.cameraCalls = 0;
+      navigator.mediaDevices.getUserMedia = async constraints => {
+        if (constraints.audio !== false) throw Error("Unexpected audio request");
+        if (++cameraCalls === 1) throw new DOMException("Denied", "NotAllowedError");
+        const canvas = document.createElement("canvas");
+        canvas.width = 192; canvas.height = 144;
+        const ctx = canvas.getContext("2d");
+        window.frameAt = (x,y) => {
+          ctx.fillStyle = "black"; ctx.fillRect(0,0,192,144);
+          ctx.fillStyle = "white"; ctx.fillRect(x,y,32,20);
+        };
+        window.fixtureStream = canvas.captureStream(25);
+        frameAt(130,10);
+        return fixtureStream;
+      };
+    }""")
+    expect(video).to_be_hidden()
+    assert page.evaluate("cameraCalls") == 0
+    await_open = kit.get_by_role("button", name="Abrir câmera 3D")
+    await_open.tap()
+    expect(kit.get_by_role("status")).to_contain_text("Câmera indisponível")
+    kit.locator("[data-pad=a]").press("Enter")
+    expect(kit.get_by_role("status")).to_have_text("Bumbo")
+    await_open.tap()
+    expect(video).to_be_visible()
+    expect(video).to_have_class("mirrored")
+    kit.locator("[data-pad=s]").tap()
+    expect(kit.get_by_role("status")).to_have_text("Chimbal")
+    kit.evaluate("""el => {
+      window.strikes = [];
+      el.addEventListener('click', e => {
+        const pad = e.target.closest('[data-pad]');
+        if (pad) strikes.push(pad.dataset.pad);
+      });
+    }""")
+    kit.get_by_label("Movimento experimental").check()
+    page.wait_for_timeout(600)
+    assert page.evaluate("strikes") == []
+    for x, expected in [(130,"a"), (32,"s")]:
+        for y in (10,24,40,60,80,98):
+            page.evaluate("([x,y]) => frameAt(x,y)", [x,y])
+            page.wait_for_timeout(100)
+        page.wait_for_timeout(600)
+        assert page.evaluate("strikes.at(-1)") == expected
+    assert page.evaluate("strikes") == ["a","s"]
+    button.press("Enter")
+    expect(video).to_be_hidden()
+    assert page.evaluate("fixtureStream.getVideoTracks()[0].readyState") == "ended"
+    await_open.tap()
+    expect(video).to_be_visible()
+    page.get_by_role("link", name="Experimentar no laboratório").click()
+    expect(kit).to_have_count(0)
+    assert page.evaluate("fixtureStream.getTracks().every(t=>t.readyState==='ended')") is True
+    page.go_back()
+    expect(await_open).to_be_visible()
+
+
 def pulse_drill(page):
     nav(page, "explorar")
     page.get_by_role("link", name="Música e instrumentos").tap()
@@ -196,6 +258,7 @@ def pulse_drill(page):
     expect(page.locator("#mini-that")).to_contain_text("Isso!")
     saved = page.evaluate("localStorage.getItem('lacuna:v1')")
     kit = page.get_by_role("group", name="Bateria experimental")
+    camera_scene(page, kit)
     page.evaluate("""() => {
       const connect = AudioNode.prototype.connect;
       AudioNode.prototype.connect = function(target, ...args) {

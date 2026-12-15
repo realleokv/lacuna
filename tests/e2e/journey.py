@@ -242,6 +242,49 @@ def output_peak(page):
     }""")
 
 
+def camera_preference(browser, blocked):
+    page = browser.new_page(viewport={"width": 320, "height": 640}, has_touch=True)
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    try:
+        page.add_init_script("""window.autoRequests = 0;
+            navigator.mediaDevices.getUserMedia = async () => {
+                autoRequests++;
+                throw Error("Unexpected camera request");
+            };""")
+        if blocked:
+            page.add_init_script("""Object.defineProperty(window, 'sessionStorage', {
+                get() { throw new DOMException('Blocked', 'SecurityError'); }
+            })""")
+        nav(page, "licao/mus-pulso")
+        if not blocked:
+            page.evaluate("sessionStorage.setItem('lacuna:drum-camera:v1', '{')")
+        kit = page.get_by_role("group", name="Bateria experimental")
+        remember = kit.get_by_label("Lembrar ajustes nesta aba")
+        height = kit.get_by_label("Altura das zonas")
+        progress = page.evaluate("localStorage.getItem('lacuna:v1')")
+        for reopened in (False, True):
+            expect(kit.get_by_role("button", name="Abrir câmera 3D")).to_be_visible()
+            assert page.evaluate("autoRequests") == 0
+            install_camera_fixture(page)
+            kit.get_by_role("button", name="Abrir câmera 3D").tap()
+            kit.get_by_text("Ajustar câmera", exact=True).click()
+            restored = reopened and not blocked
+            assert remember.is_checked() == restored
+            expect(height).to_have_value("15" if restored else "22")
+            if not reopened:
+                remember.check()
+                height.select_option("15")
+            kit.locator("[data-pad=a]").press("a")
+            expect(kit.locator("[role=status]")).to_have_text("Bumbo")
+            kit.locator("[data-pad=s]").tap()
+            expect(kit.locator("[role=status]")).to_have_text("Chimbal")
+            assert page.evaluate("localStorage.getItem('lacuna:v1')") == progress
+            if not reopened:
+                page.reload()
+    finally:
+        page.close()
+
+
 def first_air_hit(browser):
     page = browser.new_page(viewport={"width": 320, "height": 640}, has_touch=True)
     try:
@@ -1233,6 +1276,8 @@ try:
                 flags = session.send("Browser.getBrowserCommandLine")["arguments"]
                 session.detach()
                 assert "--autoplay-policy=no-user-gesture-required" not in flags
+                for blocked in (False, True):
+                    camera_preference(browser, blocked)
                 metronome_drill(browser)
                 first_air_hit(browser)
             pulse_drill(page)

@@ -246,7 +246,31 @@ def camera_scene(page, kit):
         if (pad) strikes.push(pad.dataset.pad);
       });
     }""")
+    warning = kit.locator("[data-light-warning]")
+    page.evaluate("frameAt(130,10,'white','#888')")
     kit.get_by_label("Movimento experimental").check()
+    warning.evaluate("""el => {
+      window.lightUpdates = [];
+      new MutationObserver(() => lightUpdates.push(el.textContent))
+        .observe(el, {childList:true, subtree:true});
+    }""")
+    page.wait_for_timeout(300)
+    page.evaluate("frameAt(130,10)")
+    page.wait_for_timeout(350)
+    page.evaluate("frameAt(130,10,'white','#888')")
+    page.wait_for_timeout(1400)
+    assert page.evaluate("lightUpdates") == []
+    page.evaluate("frameAt(130,10)")
+    expect(warning).to_contain_text("Pouca luz")
+    page.wait_for_timeout(350)
+    page.evaluate("frameAt(130,10,'white','#888')")
+    expect(warning).to_be_empty()
+    assert page.evaluate("lightUpdates") == ["Pouca luz. Ilumine as mãos para facilitar o gesto.", ""]
+    for y in (10,24,40,60,80,98):
+        page.evaluate("y => frameAt(130,y,'white','#888')", y)
+        page.wait_for_timeout(100)
+    assert page.evaluate("strikes") == ["a"]
+    page.evaluate("strikes.length = 0")
     page.wait_for_timeout(600)
     assert page.evaluate("strikes") == []
     # Change exposure globally, then move a narrow marker down the gap between pads.

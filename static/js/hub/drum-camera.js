@@ -3,7 +3,7 @@
 const rows = 36;
 const halfBand = 3;
 
-function watchMotion(video, stage, targetRow) {
+function watchMotion(video, stage, targetRow, warning) {
   const canvas = document.createElement('canvas');
   canvas.width = 48;
   canvas.height = rows;
@@ -20,6 +20,28 @@ function watchMotion(video, stage, targetRow) {
     cues[side].hidden = false;
   });
   let previous;
+  let lowLight = false;
+  let lightChangedAt;
+  function updateLight(frame, now) {
+    // Sample one pixel per 4×4 block of the existing preview.
+    let total = 0;
+    for (let y = 2; y < rows; y += 4) {
+      for (let x = 2; x < canvas.width; x += 4) {
+        const i = 4 * (y * canvas.width + x);
+        total += (frame[i] + 2 * frame[i + 1] + frame[i + 2]) / 4;
+      }
+    }
+    const mean = total / ((rows / 4) * (canvas.width / 4));
+    if (lowLight ? mean < 40 : mean >= 20) {
+      lightChangedAt = undefined;
+      return;
+    }
+    lightChangedAt ??= now;
+    if (now - lightChangedAt < 1200) return;
+    lowLight = !lowLight;
+    lightChangedAt = undefined;
+    warning.textContent = lowLight ? 'Pouca luz. Ilumine as mãos para facilitar o gesto.' : '';
+  }
   return setInterval(() => {
     if (video.readyState < 2) return;
     // Match the stage's 4:3 cover crop and the preview's orientation.
@@ -28,6 +50,7 @@ function watchMotion(video, stage, targetRow) {
     ctx.drawImage(video, (video.videoWidth-w)/2, (video.videoHeight-h)/2, w,h, 0,0,48,36);
     const frame = ctx.getImageData(0,0,48,36).data;
     const now = performance.now();
+    updateLight(frame, now);
     if (previous) zones.forEach((zone, side) => {
       let count = 0, sum = 0;
       for (let y=2; y<34; y++) for (let x=side*24+2; x<side*24+22; x++) {
@@ -71,6 +94,7 @@ export function bindCamera(main) {
     video.parentElement.querySelectorAll('[data-rearm]').forEach(cue => cue.hidden = true);
     video.hidden = true;
     video.parentElement.classList.remove('camera-on');
+    options.querySelector('[data-light-warning]').textContent = '';
     options.hidden = true;
     options.querySelector('input').checked = false;
     button.textContent = 'Abrir câmera 3D';
@@ -90,9 +114,11 @@ export function bindCamera(main) {
     stage.style.setProperty('--strike-height', (100 * row / rows) + '%');
     stage.style.setProperty('--strike-band', (200 * halfBand / rows) + '%');
     stage.querySelectorAll('[data-rearm]').forEach(cue => cue.hidden = true);
+    const warning = options.querySelector('[data-light-warning]');
+    warning.textContent = '';
     clearInterval(session.timer);
     if (options.querySelector('[data-gesture]').checked)
-      session.timer = watchMotion(video, stage, row);
+      session.timer = watchMotion(video, stage, row, warning);
   }
   main.addEventListener('change', event => {
     if (session && event.target.matches('[data-gesture], [data-zone-row]')) align();

@@ -138,6 +138,94 @@
               "source_or_author": "Lacuna • material autoral",
               "accessibility": "Texto e teclado",
               "version": 1
+            },
+            {
+              "id": "mus-pulso.6",
+              "concept_id": "mus-pulso",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "Uma pessoa bate palmas sempre em intervalos iguais enquanto outra bate uma sequência curta e irregular. Qual delas marca o pulso?",
+              "difficulty": 1,
+              "validator": "A pessoa que bate em intervalos iguais",
+              "options": [
+                "A pessoa que bate em intervalos iguais",
+                "A pessoa que faz a sequência irregular",
+                "As duas necessariamente"
+              ],
+              "feedback": "O pulso é a referência regular; uma sequência irregular pode variar em torno dele.",
+              "hints": [
+                "Pense em qual padrão mantém a mesma distância de tempo entre cada batida.",
+                "O pulso serve de referência constante mesmo quando outros sons mudam."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "mus-pulso.7",
+              "concept_id": "mus-pulso",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "Em uma contagem regular, cada número corresponde a uma pulsação. Se a contagem vai de 1 até 8, quantos pulsos foram marcados?",
+              "difficulty": 1,
+              "validator": "8",
+              "options": [
+                "4",
+                "8",
+                "16"
+              ],
+              "feedback": "Cada número da contagem representa um pulso; conte os números incluídos.",
+              "hints": [
+                "Associe um pulso a cada número pronunciado.",
+                "Inclua tanto o primeiro quanto o último número da contagem."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "mus-pulso.8",
+              "concept_id": "mus-pulso",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "Uma sequência de sons ganha mais batidas entre cada clique, mas o tempo entre os cliques não muda. O que mudou?",
+              "difficulty": 2,
+              "validator": "O desenho rítmico, mas não o pulso",
+              "options": [
+                "O desenho rítmico, mas não o pulso",
+                "O pulso, que ficou mais rápido",
+                "A duração de cada intervalo entre cliques"
+              ],
+              "feedback": "Os cliques continuam igualmente espaçados na mesma velocidade; mudou o que acontece entre eles.",
+              "hints": [
+                "Compare os intervalos entre os cliques antes e depois.",
+                "Ouvir mais sons dentro de um intervalo não faz esse intervalo ficar mais curto."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
+            },
+            {
+              "id": "mus-pulso.9",
+              "concept_id": "mus-pulso",
+              "role": "practice",
+              "format": "choice",
+              "prompt": "Uma contagem marca pulsos em 0 s, 0,75 s e 1,50 s. Se o pulso continua igual, em que instante vem a próxima marca?",
+              "difficulty": 3,
+              "validator": "2,25 s",
+              "options": [
+                "2,00 s",
+                "2,25 s",
+                "3,00 s"
+              ],
+              "feedback": "Os pulsos estão separados por 0,75 s. Somando 0,75 s a 1,50 s, chegamos a 2,25 s.",
+              "hints": [
+                "Compare os tempos de duas marcas consecutivas para descobrir o intervalo.",
+                "Acrescente ao último instante exatamente o mesmo intervalo das marcas anteriores."
+              ],
+              "source_or_author": "Lacuna • material autoral",
+              "accessibility": "Texto e teclado",
+              "version": 1
             }
           ],
           "mini": {

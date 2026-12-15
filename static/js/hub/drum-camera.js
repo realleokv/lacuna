@@ -9,8 +9,10 @@ function watchMotion(video, stage, targetRow, warning, firstStroke) {
   canvas.height = rows;
   const ctx = canvas.getContext('2d', {willReadFrequently: true});
   const zones = [0, 1].map(() => ({top: -Infinity, last: -Infinity, locked: false}));
-  const cues = Array.from(stage.querySelectorAll('[data-rearm]'));
-  if (video.classList.contains('mirrored')) cues.reverse();
+  // Grid and tab order both follow DOM order. Map it to the raw camera frame.
+  const pads = Array.from(stage.querySelectorAll('[data-pad]'));
+  if (video.classList.contains('mirrored')) pads.reverse();
+  const cues = pads.map(pad => pad.querySelector('[data-rearm]'));
   function updateCue(zone, side, now) {
     const text = !zone.locked && now - zone.top < 550 ? 'Desça para tocar' : 'Levante a mão';
     if (cues[side].textContent !== text) cues[side].textContent = text;
@@ -95,9 +97,8 @@ function watchMotion(video, stage, targetRow, warning, firstStroke) {
       if (Math.abs(center - targetRow) <= halfBand && now-zone.top < 550) {
         zone.locked = true;
         zone.top = -Infinity;
-        const left = video.classList.contains('mirrored') ? side === 1 : side === 0;
         if (!firstStroke.textContent) firstStroke.textContent = 'Batida detectada.';
-        stage.querySelector(left ? '[data-pad=a]' : '[data-pad=s]').click();
+        pads[side].click();
       }
     });
     zones.forEach((zone, side) => updateCue(zone, side, now));
@@ -125,7 +126,13 @@ export function bindCamera(main) {
     options.hidden = true;
     options.querySelector('details').open = true;
     options.querySelector('[data-first-stroke]').textContent = '';
-    options.querySelector('input').checked = false;
+    options.querySelector('[data-gesture]').checked = false;
+    const swap = options.querySelector('[data-swap-pads]');
+    if (swap.checked) {
+      const stage = video.parentElement;
+      stage.append(stage.querySelector('[data-pad=s]'));
+      swap.checked = false;
+    }
     button.textContent = 'Abrir câmera 3D';
     button.setAttribute('aria-expanded', 'false');
   }
@@ -151,7 +158,12 @@ export function bindCamera(main) {
       session.stopMotion = watchMotion(video, stage, row, warning, options.querySelector('[data-first-stroke]'));
   }
   main.addEventListener('change', event => {
-    if (session && event.target.matches('[data-gesture], [data-zone-row]')) align();
+    if (!session) return;
+    if (event.target.matches('[data-swap-pads]')) {
+      const stage = session.video.parentElement;
+      stage.append(stage.querySelector(event.target.checked ? '[data-pad=a]' : '[data-pad=s]'));
+      align();
+    } else if (event.target.matches('[data-gesture], [data-zone-row]')) align();
   });
   main.addEventListener('click', async event => {
     if (session && event.target.closest('[data-zone-reset]')) {

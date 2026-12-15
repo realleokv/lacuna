@@ -360,6 +360,31 @@ def camera_scene(page, kit):
             page.wait_for_timeout(100)
         page.wait_for_timeout(600)
 
+    swap = kit.get_by_label("Trocar lados")
+    for width, height_px in [(320, 640), (740, 360)]:
+        page.set_viewport_size({"width": width, "height": height_px})
+        expect(swap).not_to_be_checked()
+        for swapped in (False, True):
+            if swapped:
+                swap.press("Space")
+                expect(swap).to_be_focused()
+            assert (kick.bounding_box()["x"] > hat.bounding_box()["x"]) == swapped
+            assert swap.bounding_box()["y"] + swap.bounding_box()["height"] <= summary.bounding_box()["y"]
+            for x, label in [(130, "Chimbal" if swapped else "Bumbo"),
+                             (32, "Bumbo" if swapped else "Chimbal")]:
+                before = page.evaluate("strikes.length")
+                stroke(x)
+                expect(kit.get_by_role("status")).to_have_text(label)
+                assert page.evaluate("strikes.length") == before + 1
+        kit.get_by_role("button", name="Praticar padrão", exact=True).tap()
+        expect(kick).to_have_attribute("data-next", "")
+        assert "Próximo" in kick.locator("span").evaluate("el=>getComputedStyle(el,'::before').content")
+        kick.tap()
+        expect(hat).to_have_attribute("data-next", "")
+        kick.press("s")
+        expect(kick).to_have_attribute("data-next", "")
+        kit.get_by_role("button", name="Voltar ao toque livre").tap()
+        swap.uncheck()
     kit.get_by_role("button", name="Praticar padrão", exact=True).tap()
     cue = scene.locator("[data-next]")
     expect(cue).to_have_attribute("data-pad", "a")

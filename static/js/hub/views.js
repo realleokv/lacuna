@@ -203,6 +203,7 @@ function pulseDrill(muted) {
     <label>Altura das zonas <select data-zone-row>
       <option value="15">Alta</option><option value="22" selected>Central</option><option value="29">Baixa</option>
     </select></label>
+    <label><input type="checkbox" data-swap-pads> Trocar lados</label>
     <button type="button" class="hub-btn" data-zone-reset>Redefinir altura</button>
     <details open><summary>Como tocar com a câmera</summary>
     <p>Enquadre o tronco e as mãos. Ative Movimento experimental e escolha a altura da faixa. Levante a mão acima da faixa e desça até o instrumento. Faça uma pausa antes de repetir.</p></details>

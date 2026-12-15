@@ -78,7 +78,7 @@ export function bindDrums(main) {
       }
       setStep(0);
       status.textContent = guide.hidden ? 'Toque livre.' : prompt(0);
-      kit.querySelector('[data-pad]').focus();
+      kit.querySelector('[data-pad=a]').focus();
       return;
     }
     if (control.closest('.camera-on') && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.body.dataset.reducedMotion !== 'true') {

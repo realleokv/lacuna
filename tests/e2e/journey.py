@@ -195,6 +195,39 @@ def pulse_drill(page):
     page.get_by_role("button", name="Um segundo").tap()
     expect(page.locator("#mini-that")).to_contain_text("Isso!")
     saved = page.evaluate("localStorage.getItem('lacuna:v1')")
+    kit = page.get_by_role("group", name="Bateria experimental")
+    page.evaluate("""() => {
+      const connect = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function(target, ...args) {
+        if (target === this.context.destination) {
+          window.meter = this.context.createAnalyser();
+          window.meter.fftSize = 16384;
+          connect.call(this, window.meter);
+        }
+        return connect.call(this, target, ...args);
+      };
+    }""")
+    kit.get_by_label("Som da bateria").check()
+    kick = kit.get_by_role("button", name="Bumbo · A")
+    for key, name in [("a", "Bumbo"), ("s", "Chimbal")]:
+        if key == "a":
+            kick.tap()
+        else:
+            kick.press(key)
+        expect(kit.get_by_role("status")).to_have_text(name)
+        peak = page.evaluate("""async () => {
+          let peak = 0;
+          for (let i = 0; i < 8; i++) {
+            await new Promise(r => requestAnimationFrame(r));
+            if (!window.meter) continue;
+            const data = new Float32Array(meter.fftSize);
+            meter.getFloatTimeDomainData(data);
+            peak = Math.max(peak, ...data.map(Math.abs));
+          }
+          return peak;
+        }""")
+        assert peak > 0.001, (name, peak)
+        print(name, "pico", peak)
     drill = page.get_by_role("group", name="Ritmo em quatro tempos")
     beat = drill.get_by_role("button", name="Batida")
     rest = drill.get_by_role("button", name="Pausa")
@@ -233,6 +266,11 @@ def pulse_drill(page):
     assert page.evaluate("localStorage.getItem('lacuna:v1')") == saved
     page.get_by_role("button", name="Começar prática").click()
     assert finish(page) == 7
+    nav(page, "licao/mat-fracoes")
+    page.get_by_role("button", name="Começar prática").click()
+    field = page.locator("#hub-answer input[name=answer]")
+    field.press_sequentially("as")
+    expect(field).to_have_value("as")
 
 
 def resume_after_completion(page):

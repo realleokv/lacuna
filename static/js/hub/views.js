@@ -175,7 +175,7 @@ function trackPage(t, h, idx) {
   <article class="hub-card"><h2>Verificação da trilha</h2><p>${done}/${t.lessons.length} aulas concluídas. ${finished(h, 'checkpoint_completed', t.id) ? 'Verificação concluída.' : 'Ao finalizar as aulas, resolva um novo desafio de aplicação.'}</p>${done === t.lessons.length ? action('checkpoint', t.id, 'Abrir desafio final', 'primary') : ''}</article>`,
   );
 }
-function pulseDrill() {
+function pulseDrill(muted) {
   const pattern = ['Batida', 'Pausa', 'Batida', 'Batida'];
   return `<fieldset class="mini-task" data-pattern="${pattern.join(',')}">
     <legend>Ritmo em quatro tempos</legend>
@@ -186,6 +186,13 @@ function pulseDrill() {
     <div class="hub-actions">${action('pulse', 'Batida', 'Batida')}${action('pulse', 'Pausa', 'Pausa')}</div>
     <p role="status">Sua vez. Marque o primeiro tempo.</p>
     ${action('pulse', 'reset', 'Tentar de novo')}
+  </fieldset>
+  <fieldset class="mini-task"><legend>Bateria experimental</legend>
+    <p>Toque nos pads ou, com um deles em foco, use A para bumbo e S para chimbal.</p>
+    <label><input type="checkbox" ${muted ? '' : 'checked'}> Som da bateria</label>
+    <div class="hub-actions"><button type="button" class="hub-btn" data-pad="a" aria-keyshortcuts="A">Bumbo · A</button>
+    <button type="button" class="hub-btn" data-pad="s" aria-keyshortcuts="S">Chimbal · S</button></div>
+    <p role="status"></p>
   </fieldset>`;
 }
 function lessonPage(l, h, idx) {
@@ -199,7 +206,7 @@ function lessonPage(l, h, idx) {
       `
   <article class="hub-card lesson-reading"><h2>Observe</h2><p>${e(l.steps[0])}</p><figure class="example-flow"><figcaption>Exemplo guiado <span class="lumi-perch" data-lumi-anchor aria-hidden="true"></span></figcaption><div>${diagram.map((term) => `<span>${e(term)}</span>`).join('<b aria-hidden="true">→</b>')}</div></figure>
   <p>${e(l.steps[1])}</p><fieldset class="mini-task"><legend>${e(l.mini.prompt)}</legend><div class="hub-actions">${l.mini.options.map((v) => action('mini', v, v)).join('')}</div><p id="mini-that" role="status"></p></fieldset>
-  ${l.id === 'mus-pulso' ? pulseDrill() : ''}</article><div class="hub-actions">${action('lesson', l.id, 'Começar prática', 'primary')}${['musica', 'cubo', 'fisica'].includes(l.area) ? link('laboratorio', l.id, 'Experimentar no laboratório') : ''}</div><p>Você pode usar pistas e retomar a prática depois.</p>`,
+  ${l.id === 'mus-pulso' ? pulseDrill(h.preferences.mute) : ''}</article><div class="hub-actions">${action('lesson', l.id, 'Começar prática', 'primary')}${['musica', 'cubo', 'fisica'].includes(l.area) ? link('laboratorio', l.id, 'Experimentar no laboratório') : ''}</div><p>Você pode usar pistas e retomar a prática depois.</p>`,
   );
 }
 function inputFor(q, a) {

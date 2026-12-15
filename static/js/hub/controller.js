@@ -1,3 +1,4 @@
+import { bindDrums } from './drums.js';
 import { api } from '../utils.js';
 import {
   advanceRun,
@@ -14,6 +15,7 @@ import {
 import { indexCatalog, hubView, prefs } from './views.js';
 
 export function createHub({ state, save, render, go, main, notify, session }) {
+  bindDrums(main);
   let idx,
     pending = false,
     dragIndex = null;

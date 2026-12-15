@@ -334,6 +334,18 @@ def camera_scene(page, kit):
     await_open.tap()
     expect(video).to_be_visible()
     expect(height).to_have_value("22")
+    calls = page.evaluate("cameraCalls")
+    page.evaluate("fixtureStream.getVideoTracks()[0].dispatchEvent(new Event('ended'))")
+    expect(video).to_be_hidden()
+    assert video.evaluate("el => el.srcObject === null")
+    expect(await_open).to_be_visible()
+    kick.tap()
+    expect(kit.get_by_role("status")).to_have_text("Bumbo")
+    kick.press("s")
+    expect(kit.get_by_role("status")).to_have_text("Chimbal")
+    assert page.evaluate("cameraCalls") == calls
+    await_open.tap()
+    expect(video).to_be_visible()
     page.get_by_role("link", name="Experimentar no laboratório").click()
     expect(kit).to_have_count(0)
     assert page.evaluate("fixtureStream.getTracks().every(t=>t.readyState==='ended')") is True

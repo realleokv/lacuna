@@ -638,6 +638,59 @@ def camera_scene(page, kit):
     assert page.evaluate("[cameraCalls, voices.length, strikes.length]") == [calls, voices, hits]
 
 
+def metronome_drill(browser):
+    page = browser.new_page(viewport={"width": 320, "height": 640}, reduced_motion="reduce")
+    try:
+        nav(page, "licao/mus-pulso")
+        kit = page.get_by_role("group", name="Bateria experimental")
+        button = kit.locator("[data-metronome]")
+        counter = kit.locator("[data-beat]")
+        expect(counter).to_be_empty()
+        install_output_meter(page)
+        sound = kit.get_by_label("Som da bateria")
+        sound.uncheck()
+        counter.evaluate("""el => {
+          window.ticks = [];
+          new MutationObserver(() => { if (el.textContent) ticks.push(performance.now()) })
+            .observe(el, {childList:true});
+        }""")
+        for bpm in (60, 90):
+            kit.locator("[data-tempo]").select_option(str(bpm))
+            page.evaluate("ticks.length = 0")
+            button.click()
+            expect(counter).to_have_text("Tempo 3")
+            times = page.evaluate("ticks.slice(0,3)")
+            gaps = [round(b-a) for a,b in zip(times,times[1:])]
+            assert len(gaps) == 2 and all(abs(g-60000/bpm) < 100 for g in gaps), gaps
+            print(f"{bpm} BPM: {gaps} ms", flush=True)
+            assert output_peak(page) == 0
+            kit.locator("[data-pad=a]").press("a")
+            expect(kit.get_by_role("status")).to_have_text("Bumbo")
+            button.click()
+            expect(counter).to_be_empty()
+            page.wait_for_timeout(1050)
+            assert page.evaluate("ticks.length") == 3
+        sound.check()
+        button.click()
+        assert output_peak(page) > 0.001
+        page.evaluate("""() => {
+          Object.defineProperty(document,'hidden',{configurable:true,value:true});
+          document.dispatchEvent(new Event('visibilitychange'));
+          delete document.hidden;
+          document.dispatchEvent(new Event('visibilitychange'));
+        }""")
+        expect(button).to_have_text("Iniciar metrônomo")
+        expect(counter).to_be_empty()
+        button.click()
+        page.get_by_role("link", name="Experimentar no laboratório").click()
+        expect(button).to_have_count(0)
+        page.go_back()
+        expect(button).to_have_text("Iniciar metrônomo")
+        expect(counter).to_be_empty()
+    finally:
+        page.close()
+
+
 def pulse_drill(page):
     nav(page, "explorar")
     page.get_by_role("link", name="Música e instrumentos").tap()
@@ -1068,6 +1121,7 @@ try:
                 flags = session.send("Browser.getBrowserCommandLine")["arguments"]
                 session.detach()
                 assert "--autoplay-policy=no-user-gesture-required" not in flags
+                metronome_drill(browser)
                 first_air_hit(browser)
             pulse_drill(page)
         elif args.resume:

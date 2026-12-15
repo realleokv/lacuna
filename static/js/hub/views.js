@@ -198,6 +198,9 @@ function pulseDrill(muted) {
       <button type="button" class="hub-btn" data-drum-retry>Nova tentativa</button>
     </div>
     <label><input type="checkbox" ${muted ? '' : 'checked'}> Som da bateria</label>
+    <div><label>Velocidade do metrônomo <select data-tempo><option value="60">60 BPM</option><option value="90">90 BPM</option></select></label>
+      <button type="button" class="hub-btn" data-metronome>Iniciar metrônomo</button>
+      <span data-beat aria-live="off"></span></div>
     <button type="button" class="hub-btn" data-camera aria-expanded="false">Abrir câmera 3D</button>
     <div class="camera-options" hidden><label><input type="checkbox" data-gesture> Movimento experimental</label>
     <details open><summary>Como tocar com a câmera</summary>

@@ -1,23 +1,25 @@
 import { bindCamera } from './drum-camera.js';
 let context;
 
-async function play(key) {
+async function play(key, enabled = () => true) {
   const Audio = window.AudioContext || window.webkitAudioContext;
   context ??= new Audio();
   if (context.state !== 'running') await context.resume();
+  if (!enabled()) return;
   const now = context.currentTime;
   const kick = key === 'a';
-  const duration = kick ? 0.18 : 0.09;
+  const click = key === 'click';
+  const duration = click ? 0.035 : kick ? 0.18 : 0.09;
   const gain = context.createGain();
   gain.gain.setValueAtTime(0.001, now);
-  gain.gain.exponentialRampToValueAtTime(0.12, now + 0.004);
+  gain.gain.exponentialRampToValueAtTime(click ? 0.055 : 0.12, now + 0.004);
   gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
   gain.connect(context.destination);
   let voice;
-  if (kick) {
+  if (kick || click) {
     voice = context.createOscillator();
-    voice.frequency.setValueAtTime(145, now);
-    voice.frequency.exponentialRampToValueAtTime(48, now + duration);
+    voice.frequency.setValueAtTime(click ? 1200 : 145, now);
+    voice.frequency.exponentialRampToValueAtTime(click ? 900 : 48, now + duration);
     voice.connect(gain);
   } else {
     voice = context.createBufferSource();
@@ -36,6 +38,44 @@ async function play(key) {
 
 export function bindDrums(main) {
   bindCamera(main);
+  let stopClock;
+  window.addEventListener('pagehide', () => stopClock?.());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopClock?.();
+  });
+  main.addEventListener('click', event => {
+    const button = event.target.closest('[data-metronome]');
+    if (!button) return;
+    if (stopClock) { stopClock(); return; }
+    const kit = button.closest('fieldset');
+    const counter = kit.querySelector('[data-beat]');
+    const tempo = kit.querySelector('[data-tempo]');
+    const sound = kit.querySelector('input[type=checkbox]');
+    let beat = 0, timer;
+    let active = true;
+    const observer = new MutationObserver(() => {
+      if (!button.isConnected) stopClock?.();
+    });
+    observer.observe(main, {subtree:true, childList:true});
+    stopClock = () => {
+      active = false;
+      clearTimeout(timer);
+      observer.disconnect();
+      counter.textContent = '';
+      button.textContent = 'Iniciar metrônomo';
+      stopClock = undefined;
+    };
+    function tick() {
+      beat = beat % 4 + 1;
+      counter.textContent = 'Tempo ' + beat;
+      if (sound.checked) play('click', () => active && sound.checked).catch(() => {
+        if (active) kit.querySelector('[role=status]').textContent = 'Áudio indisponível.';
+      });
+      timer = setTimeout(tick, 60000 / Number(tempo.value));
+    }
+    button.textContent = 'Parar metrônomo';
+    tick();
+  });
   main.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
     const pad = event.target.closest('button[data-pad]');

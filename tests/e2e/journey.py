@@ -187,11 +187,9 @@ def ribbon_practice(browser, equivalent):
     page.close()
 
 
-def camera_scene(page, kit):
-    button = kit.locator("[data-camera]")
-    video = kit.locator("video")
+def install_camera_fixture(page, deny_first=False):
     # A canvas-backed video track exercises the real preview and motion sampler.
-    page.evaluate("""() => {
+    page.evaluate("""denyFirst => {
       window.cameraCalls = 0;
       window.frameReads = 0;
       const read = CanvasRenderingContext2D.prototype.getImageData;
@@ -201,7 +199,7 @@ def camera_scene(page, kit):
       };
       navigator.mediaDevices.getUserMedia = async constraints => {
         if (constraints.audio !== false) throw Error("Unexpected audio request");
-        if (++cameraCalls === 1) throw new DOMException("Denied", "NotAllowedError");
+        if (++cameraCalls === 1 && denyFirst) throw new DOMException("Denied", "NotAllowedError");
         const canvas = document.createElement("canvas");
         canvas.width = 192; canvas.height = 144;
         const ctx = canvas.getContext("2d");
@@ -213,7 +211,85 @@ def camera_scene(page, kit):
         frameAt(130,10);
         return fixtureStream;
       };
+    }""", deny_first)
+
+
+def install_output_meter(page):
+    page.evaluate("""() => {
+      const connect = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function(target, ...args) {
+        if (target === this.context.destination) {
+          window.meter = this.context.createAnalyser();
+          window.meter.fftSize = 16384;
+          connect.call(this, window.meter);
+        }
+        return connect.call(this, target, ...args);
+      };
     }""")
+
+
+def output_peak(page):
+    return page.evaluate("""async () => {
+      let peak = 0;
+      for (let i = 0; i < 8; i++) {
+        await new Promise(r => requestAnimationFrame(r));
+        if (!window.meter) continue;
+        const data = new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(data);
+        peak = Math.max(peak, ...data.map(Math.abs));
+      }
+      return peak;
+    }""")
+
+
+def first_air_hit(browser):
+    page = browser.new_page(viewport={"width": 320, "height": 640}, has_touch=True)
+    try:
+        nav(page, "licao/mus-pulso")
+        kit = page.get_by_role("group", name="Bateria experimental")
+        install_camera_fixture(page)
+        install_output_meter(page)
+        kit.get_by_label("Som da bateria").check()
+        kit.get_by_role("button", name="Abrir câmera 3D").tap()
+        expect(kit.locator("video")).to_be_visible()
+        kit.get_by_label("Movimento experimental").check()
+        # Drive only the video pixels. DevTools must not grant user activation.
+        cdp = page.context.new_cdp_session(page)
+        result = cdp.send("Runtime.evaluate", {
+            "expression": """(async () => {
+                const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+                await wait(5500);
+                if (navigator.userActivation.isActive || window.meter)
+                    throw Error('Expected idle page before the first gesture');
+                for (const y of [10, 24, 40, 60, 80, 98]) {
+                    frameAt(130, y);
+                    await wait(90);
+                }
+                const samples = new Float32Array(window.meter?.fftSize || 0);
+                window.meter?.getFloatTimeDomainData(samples);
+                return Math.max(0, ...samples.map(Math.abs));
+            })()""",
+            "awaitPromise": True, "returnByValue": True, "userGesture": False,
+        })
+        cdp.detach()
+        assert "exceptionDetails" not in result, result
+        gesture = result["result"]["value"]
+        expect(kit.locator("[data-first-stroke]")).to_have_text("Batida detectada.")
+        expect(kit.get_by_role("status")).to_have_text("Bumbo")
+        assert gesture > 0.001, ("primeiro gesto", gesture)
+        page.evaluate("window.meter = null")
+        kit.locator("[data-pad=a]").tap()
+        touch = output_peak(page)
+        assert touch > 0.001, ("toque", touch)
+        print(f"Primeiro gesto {gesture:.4f}; toque posterior {touch:.4f}", flush=True)
+    finally:
+        page.close()
+
+
+def camera_scene(page, kit):
+    button = kit.locator("[data-camera]")
+    video = kit.locator("video")
+    install_camera_fixture(page, deny_first=True)
     expect(video).to_be_hidden()
     assert page.evaluate("cameraCalls") == 0
     await_open = kit.get_by_role("button", name="Abrir câmera 3D")
@@ -572,17 +648,7 @@ def pulse_drill(page):
     saved = page.evaluate("localStorage.getItem('lacuna:v1')")
     kit = page.get_by_role("group", name="Bateria experimental")
     camera_scene(page, kit)
-    page.evaluate("""() => {
-      const connect = AudioNode.prototype.connect;
-      AudioNode.prototype.connect = function(target, ...args) {
-        if (target === this.context.destination) {
-          window.meter = this.context.createAnalyser();
-          window.meter.fftSize = 16384;
-          connect.call(this, window.meter);
-        }
-        return connect.call(this, target, ...args);
-      };
-    }""")
+    install_output_meter(page)
     kit.get_by_label("Som da bateria").check()
     kick = kit.get_by_role("button", name="Bumbo · A")
     for key, name in [("a", "Bumbo"), ("s", "Chimbal")]:
@@ -591,17 +657,7 @@ def pulse_drill(page):
         else:
             kick.press(key)
         expect(kit.get_by_role("status")).to_have_text(name)
-        peak = page.evaluate("""async () => {
-          let peak = 0;
-          for (let i = 0; i < 8; i++) {
-            await new Promise(r => requestAnimationFrame(r));
-            if (!window.meter) continue;
-            const data = new Float32Array(meter.fftSize);
-            meter.getFloatTimeDomainData(data);
-            peak = Math.max(peak, ...data.map(Math.abs));
-          }
-          return peak;
-        }""")
+        peak = output_peak(page)
         assert peak > 0.001, (name, peak)
         print(name, "pico", peak)
     kit.get_by_label("Som da bateria").uncheck()
@@ -994,6 +1050,8 @@ try:
             kw["executable_path"] = os.environ["LACUNA_BROWSER_EXE"]
         if os.getenv("LACUNA_BROWSER_ARGS"):
             kw["args"] = shlex.split(os.environ["LACUNA_BROWSER_ARGS"])
+        if args.pulse and args.browser == "chromium":
+            kw.setdefault("args", []).append("--enable-automation")
         if args.reopen:
             reopen(getattr(p, args.browser), kw)
             assert not errors, errors
@@ -1005,6 +1063,12 @@ try:
         page.set_default_timeout(7000)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         if args.pulse:
+            if args.browser == "chromium":
+                session = browser.new_browser_cdp_session()
+                flags = session.send("Browser.getBrowserCommandLine")["arguments"]
+                session.detach()
+                assert "--autoplay-policy=no-user-gesture-required" not in flags
+                first_air_hit(browser)
             pulse_drill(page)
         elif args.resume:
             resume_after_completion(page)

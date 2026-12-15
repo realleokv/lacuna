@@ -197,7 +197,11 @@ function pulseDrill(muted) {
     <label><input type="checkbox" ${muted ? '' : 'checked'}> Som da bateria</label>
     <button type="button" class="hub-btn" data-camera aria-expanded="false">Abrir câmera 3D</button>
     <div class="camera-options" hidden><label><input type="checkbox" data-gesture> Movimento experimental</label>
-    <p>Para tocar no ar, desça a mão do alto até o instrumento e pare antes de repetir.</p></div>
+    <label>Altura das zonas <select data-zone-row>
+      <option value="15">Alta</option><option value="22" selected>Central</option><option value="29">Baixa</option>
+    </select></label>
+    <button type="button" class="hub-btn" data-zone-reset>Redefinir altura</button>
+    <p>Ajuste a faixa à altura da sua mão, comece acima dela e desça até o instrumento, parando antes de repetir.</p></div>
     <div class="hub-actions drum-stage"><video muted playsinline hidden></video><button type="button" class="hub-btn" data-pad="a" aria-keyshortcuts="A"><i aria-hidden="true"></i><span>Bumbo · A</span></button>
     <button type="button" class="hub-btn" data-pad="s" aria-keyshortcuts="S"><i aria-hidden="true"></i><span>Chimbal · S</span></button></div>
     <p role="status"></p>

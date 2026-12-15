@@ -1011,3 +1011,27 @@ body[data-observatory='true'] .hub-feature > div:first-child {
   content:''; position:absolute; left:49%; top:70%; width:5%; height:450%; z-index:-1;
   background:linear-gradient(90deg,#343540,#e1e0d4,#53555e); transform:rotateZ(-9deg);
 }
+
+.camera-options select { min-height: 44px; }
+.camera-on [data-pad]::before {
+  content: '';
+  position: absolute;
+  left: 8.333%;
+  right: 8.333%;
+  top: var(--strike-height);
+  height: var(--strike-band);
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  border: 2px solid white;
+  outline: 2px solid #211f32;
+  background: #211f3250;
+  border-radius: 8px;
+}
+.camera-on [data-pad] i {
+  position: absolute;
+  left: 10%;
+  top: var(--strike-height);
+  translate: 0 -50%;
+  margin: 0;
+}
+.camera-on [data-pad] span { position: relative; }

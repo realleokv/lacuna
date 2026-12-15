@@ -261,11 +261,37 @@ def camera_scene(page, kit):
         expected.append(pad)
         assert page.evaluate("strikes") == expected
         assert page.evaluate("voices") == expected
+    height = kit.get_by_label("Altura das zonas")
+    height.press("End")
+    expect(height).to_have_value("29")
+    page.set_viewport_size({"width": 390, "height": 700})
+    audit(page, "zonas ajustadas")
+    for pad in kit.locator("[data-pad]").all():
+        assert pad.evaluate("""pad => {
+          const band = getComputedStyle(pad, '::before');
+          const model = getComputedStyle(pad.querySelector('i'));
+          return Math.abs(parseFloat(band.top)/pad.clientHeight - 29/36) < 0.01
+            && model.top === band.top && band.borderTopColor === 'rgb(255, 255, 255)'
+            && band.outlineColor === 'rgb(33, 31, 50)'
+            && band.animationName === 'none' && model.animationName === 'none';
+        }""")
+    for stop_y, hits in [(98, expected), (122, expected + ["a"])]:
+        for y in range(10, stop_y + 1, 8):
+            page.evaluate("y => frameAt(130,y,'red')", y)
+            page.wait_for_timeout(75)
+        page.wait_for_timeout(650)
+        assert page.evaluate("strikes") == hits
+    kit.get_by_role("button", name="Redefinir altura").tap()
+    expect(height).to_have_value("22")
+    height.press("Home")
+    expect(height).to_have_value("15")
+    page.set_viewport_size({"width": 320, "height": 640})
     button.press("Enter")
     expect(video).to_be_hidden()
     assert page.evaluate("fixtureStream.getVideoTracks()[0].readyState") == "ended"
     await_open.tap()
     expect(video).to_be_visible()
+    expect(height).to_have_value("22")
     page.get_by_role("link", name="Experimentar no laboratório").click()
     expect(kit).to_have_count(0)
     assert page.evaluate("fixtureStream.getTracks().every(t=>t.readyState==='ended')") is True

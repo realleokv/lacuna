@@ -1,9 +1,12 @@
 // Compare small local frames. A stroke needs an upper entry, a lower exit,
 // and a quiet interval before the same zone can trigger again.
-function watchMotion(video, stage) {
+const rows = 36;
+const halfBand = 3;
+
+function watchMotion(video, stage, targetRow) {
   const canvas = document.createElement('canvas');
   canvas.width = 48;
-  canvas.height = 36;
+  canvas.height = rows;
   const ctx = canvas.getContext('2d', {willReadFrequently: true});
   const zones = [0, 1].map(() => ({top: -Infinity, last: -Infinity, locked: false}));
   let previous;
@@ -33,8 +36,8 @@ function watchMotion(video, stage) {
       if (count > 210) { zone.locked = true; zone.top = -Infinity; }
       if (zone.locked) return;
       const center = sum/count;
-      if (center < 13) zone.top = now;
-      if (center > 20 && now-zone.top < 550) {
+      if (center < targetRow - 8) zone.top = now;
+      if (Math.abs(center - targetRow) <= halfBand && now-zone.top < 550) {
         zone.locked = true;
         zone.top = -Infinity;
         const left = video.classList.contains('mirrored') ? side === 1 : side === 0;
@@ -65,12 +68,25 @@ export function bindCamera(main) {
   new MutationObserver(() => {
     if (session && !session.button.isConnected) close();
   }).observe(main, {childList:true, subtree:true});
-  main.addEventListener('change', event => {
-    if (!session || !event.target.matches('[data-gesture]')) return;
+  function align() {
+    const {video, options} = session;
+    const stage = video.parentElement;
+    const row = Number(options.querySelector('[data-zone-row]').value);
+    stage.style.setProperty('--strike-height', (100 * row / rows) + '%');
+    stage.style.setProperty('--strike-band', (200 * halfBand / rows) + '%');
     clearInterval(session.timer);
-    if (event.target.checked) session.timer = watchMotion(session.video, session.video.parentElement);
+    if (options.querySelector('[data-gesture]').checked)
+      session.timer = watchMotion(video, stage, row);
+  }
+  main.addEventListener('change', event => {
+    if (session && event.target.matches('[data-gesture], [data-zone-row]')) align();
   });
   main.addEventListener('click', async event => {
+    if (session && event.target.closest('[data-zone-reset]')) {
+      session.options.querySelector('[data-zone-row]').selectedIndex = 1;
+      align();
+      return;
+    }
     const button = event.target.closest('[data-camera]');
     if (!button) return;
     if (session) { close(); return; }
@@ -91,6 +107,8 @@ export function bindCamera(main) {
       if (session !== current) return;
       video.hidden = false;
       video.parentElement.classList.add('camera-on');
+      current.options.querySelector('[data-zone-row]').selectedIndex = 1;
+      align();
       current.options.hidden = false;
       button.textContent = 'Fechar câmera';
       button.setAttribute('aria-expanded', 'true');

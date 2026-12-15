@@ -383,6 +383,18 @@ def camera_scene(page, kit):
     swap = kit.get_by_label("Trocar lados")
     for width, height_px in [(320, 640), (740, 360)]:
         page.set_viewport_size({"width": width, "height": height_px})
+        size = kit.locator("[data-stage-size]")
+        calls_before_resize = page.evaluate("cameraCalls")
+        normal_width = scene.bounding_box()["width"]
+        size.press("Enter")
+        expect(size).to_be_focused()
+        expect(size).to_have_text("Voltar ao tamanho normal")
+        expanded = scene.bounding_box()
+        print(f"Palco {width} px: {normal_width:.0f} → {expanded['width']:.0f} px", flush=True)
+        assert expanded["width"] >= normal_width + 32
+        assert abs(expanded["width"] / expanded["height"] - 4/3) < 0.02
+        assert expanded["x"] >= 0 and expanded["x"] + expanded["width"] <= width + 1
+        audit(page, "palco ampliado")
         expect(swap).not_to_be_checked()
         for swapped in (False, True):
             if swapped:
@@ -404,6 +416,12 @@ def camera_scene(page, kit):
         kick.press("s")
         expect(kick).to_have_attribute("data-next", "")
         kit.get_by_role("button", name="Voltar ao toque livre").tap()
+        size.tap()
+        expect(size).to_have_text("Ampliar palco")
+        assert abs(scene.bounding_box()["width"] - normal_width) < 1
+        stroke(32)
+        expect(kit.get_by_role("status")).to_have_text("Bumbo")
+        assert page.evaluate("cameraCalls") == calls_before_resize
         swap.uncheck()
     kit.get_by_role("button", name="Praticar padrão", exact=True).tap()
     cue = scene.locator("[data-next]")

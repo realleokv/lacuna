@@ -121,7 +121,8 @@ export function bindCamera(main) {
     video.srcObject = null;
     video.parentElement.querySelectorAll('[data-rearm]').forEach(cue => cue.hidden = true);
     video.hidden = true;
-    video.parentElement.classList.remove('camera-on');
+    video.parentElement.classList.remove('camera-on', 'stage-expanded');
+    options.querySelector('[data-stage-size]').textContent = 'Ampliar palco';
     options.querySelector('[data-light-warning]').textContent = '';
     options.hidden = true;
     options.querySelector('details').open = true;
@@ -167,6 +168,12 @@ export function bindCamera(main) {
     } else if (event.target.matches('[data-gesture], [data-zone-row], [data-gesture-range]')) align();
   });
   main.addEventListener('click', async event => {
+    const sizeButton = event.target.closest('[data-stage-size]');
+    if (session && sizeButton) {
+      const expanded = session.video.parentElement.classList.toggle('stage-expanded');
+      sizeButton.textContent = expanded ? 'Voltar ao tamanho normal' : 'Ampliar palco';
+      return;
+    }
     if (session && event.target.closest('[data-zone-reset]')) {
       session.options.querySelector('[data-zone-row]').selectedIndex = 1;
       align();

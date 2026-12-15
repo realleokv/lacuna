@@ -201,7 +201,10 @@ function pulseDrill(muted) {
       <option value="15">Alta</option><option value="22" selected>Central</option><option value="29">Baixa</option>
     </select></label>
     <button type="button" class="hub-btn" data-zone-reset>Redefinir altura</button>
-    <p>Ajuste a faixa à altura da sua mão, comece acima dela e desça até o instrumento, parando antes de repetir. <span data-light-warning aria-live="polite"></span></p></div>
+    <details open><summary>Como tocar com a câmera</summary>
+    <p>Enquadre o tronco e as mãos. Ative Movimento experimental e escolha a altura da faixa. Levante a mão acima da faixa e desça até o instrumento. Faça uma pausa antes de repetir.</p></details>
+    <span data-light-warning aria-live="polite"></span>
+    <span data-first-stroke aria-live="polite"></span></div>
     <div class="hub-actions drum-stage"><video muted playsinline hidden></video><button type="button" class="hub-btn" data-pad="a" aria-keyshortcuts="A"><i aria-hidden="true"></i><span>Bumbo · A<small data-rearm hidden></small></span></button>
     <button type="button" class="hub-btn" data-pad="s" aria-keyshortcuts="S"><i aria-hidden="true"></i><span>Chimbal · S<small data-rearm hidden></small></span></button></div>
     <p role="status"></p>

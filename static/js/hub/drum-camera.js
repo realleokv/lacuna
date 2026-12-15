@@ -3,7 +3,7 @@
 const rows = 36;
 const halfBand = 3;
 
-function watchMotion(video, stage, targetRow, warning) {
+function watchMotion(video, stage, targetRow, warning, firstStroke) {
   const canvas = document.createElement('canvas');
   canvas.width = 48;
   canvas.height = rows;
@@ -74,6 +74,7 @@ function watchMotion(video, stage, targetRow, warning) {
         zone.locked = true;
         zone.top = -Infinity;
         const left = video.classList.contains('mirrored') ? side === 1 : side === 0;
+        if (!firstStroke.textContent) firstStroke.textContent = 'Batida detectada.';
         stage.querySelector(left ? '[data-pad=a]' : '[data-pad=s]').click();
       }
     });
@@ -96,6 +97,8 @@ export function bindCamera(main) {
     video.parentElement.classList.remove('camera-on');
     options.querySelector('[data-light-warning]').textContent = '';
     options.hidden = true;
+    options.querySelector('details').open = true;
+    options.querySelector('[data-first-stroke]').textContent = '';
     options.querySelector('input').checked = false;
     button.textContent = 'Abrir câmera 3D';
     button.setAttribute('aria-expanded', 'false');
@@ -118,7 +121,7 @@ export function bindCamera(main) {
     warning.textContent = '';
     clearInterval(session.timer);
     if (options.querySelector('[data-gesture]').checked)
-      session.timer = watchMotion(video, stage, row, warning);
+      session.timer = watchMotion(video, stage, row, warning, options.querySelector('[data-first-stroke]'));
   }
   main.addEventListener('change', event => {
     if (session && event.target.matches('[data-gesture], [data-zone-row]')) align();

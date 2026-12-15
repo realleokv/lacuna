@@ -230,11 +230,20 @@ def camera_scene(page, kit):
             box = pad.bounding_box()
             assert box["width"] >= 44 and box["height"] >= 44
     page.set_viewport_size({"width": 320, "height": 640})
+    help_text = kit.get_by_text("Enquadre o tronco", exact=False)
+    summary = kit.locator("summary").filter(has_text="Como tocar com a câmera")
+    expect(help_text).to_be_visible()
+    assert help_text.bounding_box()["y"] + help_text.bounding_box()["height"] <= scene.bounding_box()["y"]
+    summary.press("Enter")
+    expect(help_text).to_be_hidden()
+    expect(summary).to_be_focused()
+    first_stroke = kit.locator("[data-first-stroke]")
     page.emulate_media(reduced_motion="no-preference")
     kick.press("Enter")
     expect(kit.get_by_role("status")).to_have_text("Bumbo")
     hat.tap()
     expect(kit.get_by_role("status")).to_have_text("Chimbal")
+    expect(first_stroke).to_be_empty()
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_timeout(230)
     kick.press("s")
@@ -269,6 +278,7 @@ def camera_scene(page, kit):
     for y in (10,24,40,60,80,98):
         page.evaluate("y => frameAt(130,y,'white','#888')", y)
         page.wait_for_timeout(100)
+    expect(first_stroke).to_have_text("Batida detectada.")
     assert page.evaluate("strikes") == ["a"]
     page.evaluate("strikes.length = 0")
     page.wait_for_timeout(600)
@@ -358,6 +368,8 @@ def camera_scene(page, kit):
     await_open.tap()
     expect(video).to_be_visible()
     expect(height).to_have_value("22")
+    expect(help_text).to_be_visible()
+    expect(first_stroke).to_be_empty()
     calls = page.evaluate("cameraCalls")
     page.evaluate("fixtureStream.getVideoTracks()[0].dispatchEvent(new Event('ended'))")
     expect(video).to_be_hidden()

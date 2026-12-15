@@ -648,7 +648,34 @@ def metronome_drill(browser):
         expect(counter).to_be_empty()
         install_output_meter(page)
         sound = kit.get_by_label("Som da bateria")
+        kit.get_by_role("button", name="Praticar padrão com pausa").click()
+        preview = kit.locator("[data-preview]")
+        beat = kit.locator("[data-preview-beat]")
+        guide = kit.locator("#drum-guide")
+        expect(beat).to_be_empty()
+        sound.check()
+        kit.locator("[data-tempo]").select_option("90")
+        saved = page.evaluate("localStorage.getItem('lacuna:v1')")
+        preview.click()
+        expect(button).to_be_disabled()
+        for label in ("Tempo 1 · Bumbo", "Tempo 2 · Pausa", "Tempo 3 · Chimbal", "Tempo 4 · Bumbo"):
+            expect(beat).to_have_text(label)
+            if "Pausa" in label:
+                page.wait_for_timeout(100)
+                assert output_peak(page) == 0
+            else:
+                assert output_peak(page) > 0.001
+        expect(beat).to_be_empty()
+        expect(guide).to_have_attribute("data-step", "0")
+        assert page.evaluate("localStorage.getItem('lacuna:v1')") == saved
         sound.uncheck()
+        preview.click()
+        expect(beat).to_have_text("Tempo 1 · Bumbo")
+        assert output_peak(page) == 0
+        kit.get_by_role("button", name="Voltar ao toque livre").click()
+        expect(button).to_be_enabled()
+        assert beat.text_content() == ""
+
         counter.evaluate("""el => {
           window.ticks = [];
           new MutationObserver(() => { if (el.textContent) ticks.push(performance.now()) })

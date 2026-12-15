@@ -195,6 +195,8 @@ function pulseDrill(muted) {
       <p data-rest-help hidden>A pausa ocupa um tempo em silêncio. No segundo tempo, escolha “Confirmar pausa” quando quiser continuar.</p>
       <ol class="pulse-model">${['Bumbo', 'Chimbal', 'Bumbo', 'Chimbal'].map(name => `<li>${name}</li>`).join('')}</ol>
       <button type="button" class="hub-btn" data-drum-rest hidden>Confirmar pausa</button>
+      <button type="button" class="hub-btn" data-preview>Prévia do padrão</button>
+      <span data-preview-beat aria-live="off"></span>
       <button type="button" class="hub-btn" data-drum-retry>Nova tentativa</button>
     </div>
     <label><input type="checkbox" ${muted ? '' : 'checked'}> Som da bateria</label>

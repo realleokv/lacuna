@@ -44,36 +44,45 @@ export function bindDrums(main) {
     if (document.hidden) stopClock?.();
   });
   main.addEventListener('click', event => {
-    const button = event.target.closest('[data-metronome]');
+    const button = event.target.closest('[data-metronome], [data-preview]');
     if (!button) return;
     if (stopClock) { stopClock(); return; }
     const kit = button.closest('fieldset');
-    const counter = kit.querySelector('[data-beat]');
+    const preview = button.hasAttribute('data-preview');
+    const guide = kit.querySelector('#drum-guide');
+    const sequence = preview ? Array.from(guide.querySelectorAll('li'), step => step.textContent) : null;
+    const other = kit.querySelector(preview ? '[data-metronome]' : '[data-preview]');
+    other.disabled = true;
+    const counter = kit.querySelector(preview ? '[data-preview-beat]' : '[data-beat]');
     const tempo = kit.querySelector('[data-tempo]');
     const sound = kit.querySelector('input[type=checkbox]');
     let beat = 0, timer;
     let active = true;
     const observer = new MutationObserver(() => {
-      if (!button.isConnected) stopClock?.();
+      if (!button.isConnected || (preview && guide.hidden)) stopClock?.();
     });
-    observer.observe(main, {subtree:true, childList:true});
+    observer.observe(main, {subtree:true, childList:true, attributes:true, attributeFilter:['hidden']});
     stopClock = () => {
       active = false;
       clearTimeout(timer);
       observer.disconnect();
       counter.textContent = '';
-      button.textContent = 'Iniciar metrônomo';
+      button.textContent = preview ? 'Prévia do padrão' : 'Iniciar metrônomo';
+      other.disabled = false;
       stopClock = undefined;
     };
     function tick() {
+      if (preview && beat === sequence.length) { stopClock(); return; }
+      const note = sequence?.[beat];
       beat = beat % 4 + 1;
-      counter.textContent = 'Tempo ' + beat;
-      if (sound.checked) play('click', () => active && sound.checked).catch(() => {
+      counter.textContent = 'Tempo ' + beat + (preview ? ' · ' + note : '');
+      const key = preview ? {Bumbo:'a', Chimbal:'s'}[note] : 'click';
+      if (key && sound.checked) play(key, () => active && sound.checked).catch(() => {
         if (active) kit.querySelector('[role=status]').textContent = 'Áudio indisponível.';
       });
       timer = setTimeout(tick, 60000 / Number(tempo.value));
     }
-    button.textContent = 'Parar metrônomo';
+    button.textContent = preview ? 'Parar prévia' : 'Parar metrônomo';
     tick();
   });
   main.addEventListener('keydown', (event) => {
